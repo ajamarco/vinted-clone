@@ -24,6 +24,29 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-11-27 — Supabase integration
+
+- **Spec:** `specs/08-supabase-integration`
+- **Summary:** Connected the app to the new Supabase project. Added the client helpers, a session-refreshing `proxy.ts`, a `/api/health/supabase` check, and the Supabase agent skills, and updated the stack rules (Supabase replaces the `localhost:8000` backend and Clerk). The landing page is unchanged.
+- **Key files:** `lib/supabase/env.ts`, `client.ts`, `server.ts`, `proxy.ts`, `check-connection.ts` (+ test), `proxy.ts` (root), `app/api/health/supabase/route.ts` (+ test), `.env.example`, `docs/nextjs-stack-rules.md`
+- **Decisions / notes:**
+  - The shadcn block (`@supabase/supabase-client-nextjs`) generated `lib/client.ts`, `lib/middleware.ts`, and `lib/server.ts`, used `!` on env values, and redirected signed-out visitors to `/auth/login`. These were rewritten into `lib/supabase/` per the project rules, and the redirect was removed. The CLI also added `"@supabase": "https://supabase.com/ui/r/{name}.json"` to `registries` in `components.json`, and wrote the two env variables to `.env.local`.
+  - The proxy fails open: if Supabase is unreachable or the env variables are missing, the request passes through unchanged. Checked with a bad URL: `/` still returned 200.
+  - The connection check calls `GET {url}/auth/v1/health` with the publishable key rather than a query, because there are no tables yet. Checked manually: `{"ok":true}` (200) with the real project, `{"ok":false}` (503) with a bad URL.
+  - `.gitignore` allows `.env.example` (`!.env.example`). `.env.local` holds the real values and is ignored.
+  - Agent skills (`supabase`, `supabase-postgres-best-practices`) were installed into `.agents/skills/`, with symlinks in `.claude/skills/` and a `skills-lock.json`. The files are plain documentation (no scripts). The symlinks point at absolute paths on this machine, so they may not work if the repo is cloned elsewhere. `.agents`, `.claude`, and `skills-lock.json` were added to `.prettierignore`.
+  - `getClaims()` is called in the proxy to refresh the session, but there are no signed-in users yet, so session refresh itself is untested.
+  - The spec folder is still in `specs/`, not `specs/completed/`, because the spec says to move it only once the user accepts the work.
+- **Follow-ups:** See "Known gaps / next steps". Next specs: database schema and RLS, auth screens, real listings.
+
+### 2026-11-27 — Spec 08 written (Supabase integration)
+
+- **Spec:** `specs/08-supabase-integration`
+- **Summary:** Wrote the spec and step-by-step plan for connecting the app to the new Supabase project. Nothing is implemented yet; this entry only records that the spec exists.
+- **Key files:** `specs/08-supabase-integration/specs.md`
+- **Decisions / notes:** Two stack decisions made with the user: the frontend talks to Supabase directly (the `localhost:8000` backend rule goes away), and Supabase Auth replaces Clerk. Both are applied to `docs/nextjs-stack-rules.md` when the spec is implemented, not yet. The spec covers packages, the shadcn block, env files (`.env.local` plus a committed `.env.example`), `lib/supabase/` client helpers, a `proxy.ts` for session refresh (Next 16 name for middleware), a `/api/health/supabase` check, the agent skills, and the docs update. Schema, RLS, auth screens, and real listings are out of scope.
+- **Follow-ups:** Implement the spec. Add the two `NEXT_PUBLIC_SUPABASE_*` variables to Vercel and redeploy. Answer the two open questions (proxy failure mode, Supabase Storage).
+
 ### 2026-11-26 — Fix Vercel font build error
 
 - **Spec:** none
@@ -173,5 +196,9 @@ A running log of completed work on this project. Agents read this at the start o
 - Font Awesome is still loaded in `app/layout.tsx` only for the logo icon. Remove it when the logo is replaced.
 - Sale listings show a "Sale" badge only, with no sale price or original price.
 - "Featured listings" shows all 30 sample listings.
-- No backend or real data yet (listings are hardcoded).
+- **Vercel (the user does this themself):** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the Vercel project's environment variables, then redeploy. They are inlined at build time, so the deployed site cannot connect until this is done. Then check `/api/health/supabase` on the deployed site.
+- Supabase is connected, but there is no schema, no Row Level Security, and no generated database types yet. Listings are still hardcoded.
+- No auth screens yet. The header's "Sign in" link is still `#`. Sign-in, sign-up, sign-out, and route protection need their own spec.
+- Open question: whether listing photos should move from Vercel Blob to Supabase Storage.
+- `.claude/skills/` symlinks use absolute paths from this machine. Decide whether to commit them or regenerate them with `npx skills add supabase/agent-skills`.
 - `npm install` reports 35 dependency audit findings; dependency remediation is outside `01-rules-compliance`.

@@ -12,11 +12,22 @@ These rules apply to the frontend of this project. They work together with the p
 - shadcn/ui components
 - Jest with React Testing Library
 - Prettier with the Tailwind plugin
-- Clerk for authentication (`@clerk/nextjs`)
+- Supabase for the database and authentication (`@supabase/supabase-js`, `@supabase/ssr`)
 - Stripe for payments, through the backend
 - Vercel Blob for image storage
 
-The backend is a separate service that runs on `localhost:8000` in development. The frontend calls it over HTTP and never talks to the database directly.
+Stripe and Vercel Blob are unchanged by the Supabase integration (spec 08).
+
+## Supabase
+
+- Data and auth go through Supabase. There is no separate backend service.
+- In Server Components, Route Handlers, and Server Actions, use `createClient` from `lib/supabase/server.ts` (async). Create a new client for every request. Never keep a client in a module-level variable.
+- In Client Components, use `createClient` from `lib/supabase/client.ts`. Fetch initial page data on the server instead whenever possible.
+- `proxy.ts` (the Next.js 16 name for middleware) refreshes the session through `lib/supabase/proxy.ts`. Do not call that helper from anywhere else.
+- Read environment variables through `getSupabaseEnv` in `lib/supabase/env.ts`, so a missing variable fails with a clear message.
+- The publishable key is the only Supabase key allowed in `NEXT_PUBLIC_` variables. Never use a secret or `service_role` key in frontend code. If one is needed later, keep it in a variable without the `NEXT_PUBLIC_` prefix and use it only on the server.
+- Enable Row Level Security on every table in the `public` schema.
+- `.env.local` holds the real values and is not committed. `.env.example` lists the variable names with placeholders.
 
 ## Project Structure
 
@@ -24,6 +35,7 @@ The backend is a separate service that runs on `localhost:8000` in development. 
 - Routes live in `app/`.
 - Shared components are grouped by type inside `components/`, for example `components/ui/`, `components/layout/`, and `components/listings/`.
 - Shadcn components live in `components/ui/`.
+- Supabase helpers live in `lib/supabase/`. `proxy.ts` sits at the project root next to `app/`.
 - Redux code lives in `lib/store/`, with one slice file per feature.
 - Shared types used by more than one component or file live in `types/`, grouped by domain, for example `types/listing.ts` and `types/order.ts`.
 
