@@ -24,6 +24,44 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-04 — Added docs/backlog.md
+
+- **Spec:** none
+- **Summary:** Created `docs/backlog.md`, a list of small deferred items that are not part of a spec. First item: check the sign-in and sign-up pages at 390px (deferred from spec 09, not a blocker).
+- **Key files:** `docs/backlog.md`
+- **Decisions / notes:** Backlog items are removed once done, and mentioned in the progress entry for that work. `AGENTS.md` already tells agents to read every file in `docs/`, so no change was needed there. `specs/09-auth-screens` is still in `specs/` until the user says to move it.
+- **Follow-ups:** none.
+
+### 2026-12-04 — Removed the navbar current-page underline
+
+- **Spec:** none (small follow-up to `specs/09-auth-screens`)
+- **Summary:** Removed the "current page" underline from the navbar, and the `NavLink` / `usePathname` code added just before for it. The user does not want to show the current page, because many pages are not in the navbar and it could confuse people. This supersedes the previous entry ("Navbar current-page underline follows the route") and the "Browse is marked as current" notes in the spec 09 and header entries.
+- **Key files:** `components/layout/Navbar.tsx`, `Navbar.test.tsx` (deleted: `NavLink.tsx`, `NavLink.test.tsx`)
+- **Decisions / notes:** "Browse" and "Sign in" are plain links again, with no `aria-current`. "Browse" is `href="#"` again. "Sign in" still goes to `/sign-in`. The hover underline on the links stays as normal hover feedback. The category bar's own current-item underline was not touched.
+- **Follow-ups:** none.
+
+### 2026-12-04 — Navbar current-page underline follows the route
+
+- **Spec:** none (small follow-up to `specs/09-auth-screens`)
+- **Summary:** The navbar underline now moves between "Browse" and "Sign in" depending on the page. Before, "Browse" was hardcoded as current.
+- **Key files:** `components/layout/NavLink.tsx` (+ test), `components/layout/Navbar.tsx`, `Navbar.test.tsx`
+- **Decisions / notes:** `NavLink` is a small Client Component that compares `usePathname()` with its `href` and sets `aria-current="page"` (no `useState`, since the path is already the source of truth). `Navbar` stays a Server Component. "Browse" now links to `/` (was `#`). On `/sign-up` no link is underlined. Use `NavLink` for future navbar links. "Sell" is a `Button`, so it is not affected.
+- **Follow-ups:** none.
+
+### 2026-12-04 — Sign in and sign up screens (visual only)
+
+- **Spec:** `specs/09-auth-screens`
+- **Summary:** Added the `/sign-in` and `/sign-up` pages from the Wontid design, with no logic. The header's "Sign in" link now goes to `/sign-in`, and the two pages link to each other. The buttons do nothing yet.
+- **Key files:** `app/sign-in/page.tsx`, `app/sign-up/page.tsx` (each with a test), `components/auth/AuthFrame.tsx`, `AuthCard.tsx`, `EmailField.tsx`, `SignInForm.tsx`, `SignUpForm.tsx`, `PasswordInput.tsx` (+ test), `components/ui/icons/EyeIcon.tsx`, `EyeOffIcon.tsx`, `components/layout/Navbar.tsx`
+- **Decisions / notes:**
+  - The pages use the site's normal header (with the category bar) and footer, as the user chose, not the design's slimmer ones. So the header's "Browse" link still shows as the current page on these pages, and "Sign in" is not marked as current.
+  - `PasswordInput` is the only Client Component. It wraps `Input` with a show/hide button (`aria-label` "Show password" / "Hide password", `aria-pressed`).
+  - The forms are `<form noValidate>` with no action, and the buttons are `type="button"`, so nothing is submitted. "Forgot password?", Terms, and Privacy are `href="#"`.
+  - Not built: the Verify email screens, and the sign-in error alert (both in the design).
+  - Arbitrary values with comments: `0.06em` and `-0.02em` letter spacing, `14ch` and `34ch` widths, the fluid title `clamp`, the 17px mobile lede, and the 26px mobile card heading. The 900px breakpoint matches the hero.
+  - Checked in Edge at 1280px against the design: frame, copy, card, fields, and links match. 390px was not checked by eye (headless Edge has a minimum window width). The spec is still in `specs/`, awaiting user acceptance.
+- **Follow-ups:** Check both pages by eye at 390px. Auth logic (Supabase sign-in, sign-up, email code, error alert, route protection) needs its own spec.
+
 ### 2026-11-27 — Supabase integration
 
 - **Spec:** `specs/08-supabase-integration`
@@ -198,7 +236,7 @@ A running log of completed work on this project. Agents read this at the start o
 - "Featured listings" shows all 30 sample listings.
 - **Vercel (the user does this themself):** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the Vercel project's environment variables, then redeploy. They are inlined at build time, so the deployed site cannot connect until this is done. Then check `/api/health/supabase` on the deployed site.
 - Supabase is connected, but there is no schema, no Row Level Security, and no generated database types yet. Listings are still hardcoded.
-- No auth screens yet. The header's "Sign in" link is still `#`. Sign-in, sign-up, sign-out, and route protection need their own spec.
+- The sign-in and sign-up screens exist visually (spec 09) but do nothing. Still to do: the auth logic, the email-code Verify screens, the error alert, "Forgot password?", sign-out, and route protection (their own spec).
 - Open question: whether listing photos should move from Vercel Blob to Supabase Storage.
 - `.claude/skills/` symlinks use absolute paths from this machine. Decide whether to commit them or regenerate them with `npx skills add supabase/agent-skills`.
 - `npm install` reports 35 dependency audit findings; dependency remediation is outside `01-rules-compliance`.

@@ -19,10 +19,10 @@ describe("Navbar", () => {
 
     expect(
       within(navigation).getByRole("link", { name: "Browse" }),
-    ).toHaveAttribute("aria-current", "page");
+    ).not.toHaveAttribute("aria-current");
     expect(
       within(navigation).getByRole("link", { name: "Sign in" }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("href", "/sign-in");
     expect(
       within(navigation).getByRole("link", { name: "Sell" }),
     ).toBeInTheDocument();

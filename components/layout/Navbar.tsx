@@ -4,8 +4,9 @@ import Link from "next/link";
 import { SearchBox } from "@/components/layout/SearchBox";
 import { Button } from "@/components/ui/button";
 
+// There is no "current page" underline: more pages exist than the navbar links to.
 const NAV_LINK_STYLES =
-  "border-b-2 border-transparent py-2 font-semibold text-text no-underline hover:border-primary hover:text-text aria-[current=page]:border-primary";
+  "border-b-2 border-transparent py-2 font-semibold text-text no-underline hover:border-primary hover:text-text";
 
 // On mobile the "Sign in" link is at least 44px tall, as in the mobile design.
 const MOBILE_TAP_TARGET_STYLES =
@@ -38,15 +39,11 @@ export const Navbar = (): ReactElement => {
 
       <div className="ml-auto flex items-center gap-3 md:gap-6">
         {/* The mobile design has no "Browse" link. */}
-        <Link
-          href="#"
-          aria-current="page"
-          className={`${NAV_LINK_STYLES} max-md:hidden`}
-        >
+        <Link href="#" className={`${NAV_LINK_STYLES} max-md:hidden`}>
           Browse
         </Link>
         <Link
-          href="#"
+          href="/sign-in"
           className={`${NAV_LINK_STYLES} ${MOBILE_TAP_TARGET_STYLES}`}
         >
           Sign in
