@@ -1,16 +1,30 @@
+"use client";
+
 import type { ReactElement } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
 
+import { AuthAlert } from "@/components/auth/AuthAlert";
 import { EmailField } from "@/components/auth/EmailField";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/button";
+import { signUp } from "@/lib/auth/actions";
 
 const LEGAL_LINK_STYLES = "underline underline-offset-3";
 
 export const SignUpForm = (): ReactElement => {
+  const [state, formAction, isPending] = useActionState(signUp, undefined);
+  // The hint is hidden while a password error shows, so the rule is not said twice.
+  const passwordError = state?.errors?.password?.[0];
+
   return (
-    <form noValidate className="flex flex-col gap-4">
-      <EmailField id="sign-up-email" />
+    <form action={formAction} noValidate className="flex flex-col gap-4">
+      {state?.message ? <AuthAlert message={state.message} /> : null}
+      <EmailField
+        id="sign-up-email"
+        error={state?.errors?.email?.[0]}
+        defaultValue={state?.email}
+      />
       <div className="flex flex-col gap-1.5">
         <label htmlFor="sign-up-password" className="text-sm font-semibold">
           Password
@@ -20,18 +34,20 @@ export const SignUpForm = (): ReactElement => {
           name="password"
           autoComplete="new-password"
           placeholder="Create a password"
-          aria-describedby="sign-up-password-hint"
+          error={passwordError}
+          aria-describedby={passwordError ? undefined : "sign-up-password-hint"}
         />
-        <p id="sign-up-password-hint" className="text-text-muted text-sm">
-          Use at least 8 characters.
-        </p>
+        {passwordError ? null : (
+          <p id="sign-up-password-hint" className="text-text-muted text-sm">
+            Use at least 8 characters.
+          </p>
+        )}
       </div>
-      <Button type="button" className="mt-2 w-full">
+      <Button type="submit" disabled={isPending} className="mt-2 w-full">
         Create account
       </Button>
       <p className="text-text-muted text-sm">
-        We&apos;ll email you a 6-digit code to confirm your address. By
-        continuing, you agree to our{" "}
+        By continuing, you agree to our{" "}
         <Link href="#" className={LEGAL_LINK_STYLES}>
           Terms
         </Link>{" "}

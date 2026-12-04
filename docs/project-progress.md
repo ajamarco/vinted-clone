@@ -24,6 +24,54 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-04 — Spec 10 closed
+
+- **Spec:** `specs/completed/10-email-password-auth`
+- **Summary:** The user accepted email and password auth, so the spec folder moved from `specs/` to `specs/completed/`, unchanged. The entries below that say the spec is "still in `specs/`" are out of date as of this entry.
+- **Key files:** `specs/completed/10-email-password-auth/specs.md`, `docs/backlog.md`
+- **Decisions / notes:** The two Supabase variables are safe to show: the project URL and the `sb_publishable_` key are public by design, so the Vercel warning about `NEXT_PUBLIC_` is ignored and the names stay. The user is adding them to Vercel and will redeploy. Still open for the user: check `/api/health/supabase` on the deployed site, and set Supabase's Site URL to the Vercel domain before the email-code spec.
+- **Follow-ups:** The 390px check of the "Sign out" button (see `docs/backlog.md`), and Zod (backlog). Next specs: email-code confirmation, forgot password, route protection.
+
+### 2026-12-04 — Email and password auth verified against the real project
+
+- **Spec:** `specs/10-email-password-auth` (still in `specs/`, awaiting the user's acceptance). This supersedes the "manual check pending" notes in the entry below.
+- **Summary:** After the user turned "Confirm email" off and set the minimum password length to 8, the whole flow was run in Edge against the dev server and the real Supabase project: sign up, signed-in header, reload, sign out, wrong and right password, empty form, duplicate email. All passed. The test user (the user's own address, with their approval) was deleted, and `auth.users` is empty again.
+- **Key files:** `components/auth/SignUpForm.tsx` (+ test), `specs/10-email-password-auth/specs.md`
+- **Decisions / notes:**
+  - Verified error codes: `invalid_credentials` (400), `user_already_exists` (422), `weak_password` (422, "at least 8 characters"), alongside the ones already recorded. The spec's table is updated.
+  - Found while checking by eye: on sign-up a short password showed "Use at least 8 characters." twice (error and hint). The hint now hides while a password error shows, and the field is described by the error only. Fixed with a test.
+  - Supabase's session cookies (`sb-…-auth-token`) are not `httpOnly`. That is how `@supabase/ssr` sets them, because the browser client reads them. Not a change to make here.
+  - The browser check used Playwright with the installed Edge, set up in the scratchpad outside the repo. The signed-in header was checked at 1280px only. The 390px layout of the "Sign out" button was not checked by eye (headless Edge has a minimum window width), and is added to `docs/backlog.md`.
+  - Next's invisible route announcer also has `role="alert"`. Browser tests that look for the form alert must match it by text, or they pick the announcer.
+  - Checks: typecheck, lint, 122 tests, and build pass.
+- **Follow-ups:** The user accepts the spec, then it moves to `specs/completed/`. Next specs: email-code confirmation, forgot password, route protection.
+
+### 2026-12-04 — Email and password auth implemented (manual check pending)
+
+- **Spec:** `specs/10-email-password-auth` (still in `specs/`: the live check against Supabase is not done and the user has not accepted it)
+- **Summary:** `/sign-up` and `/sign-in` now work through Server Actions and Supabase SSR cookie sessions. The header shows "Sign out" instead of "Sign in" when signed in, and sign out works. No database changes: users live in `auth.users`.
+- **Key files:** `lib/auth/actions.ts` (`signUp`, `signIn`, `signOut`), `validate-credentials.ts`, `map-auth-error.ts`, `is-signed-in.ts` (each with a test), `types/auth.ts`, `components/auth/SignInForm.tsx`, `SignUpForm.tsx`, `EmailField.tsx`, `PasswordInput.tsx`, `AuthAlert.tsx`, `FieldError.tsx`, `components/layout/Navbar.tsx`, `SignOutButton.tsx`, `components/ui/icons/AlertCircleIcon.tsx`
+- **Decisions / notes:**
+  - Checks pass: typecheck, lint, 122 tests, build. `format:check` only warns about `.mcp.json`, which was already unformatted and is not part of this work.
+  - **Not yet verified against the real project:** the Supabase dashboard still has "Confirm email" ON (a real sign-up returned `over_email_send_rate_limit`, which means Supabase tried to send a confirmation email) and the minimum password length is the default 6 (a 5-character password was rejected with "at least 6 characters"). The user must turn "Confirm email" off and set the minimum to 8; the MCP tools cannot change Auth settings. Until then, sign-up cannot sign anyone in. If Supabase returns no session, the app shows "Your account was created, but you are not signed in yet. Try signing in." rather than pretending it worked.
+  - Verified error codes: `weak_password` (422), `email_address_invalid` (400, Supabase rejects `example.com` addresses), `over_email_send_rate_limit` (429). `email_address_invalid` was not in the spec and was added to the mapper. `invalid_credentials` and `user_already_exists` are still unverified. The spec's error table was updated.
+  - The wrong-password message uses the design's wording ("That email and password don't match. Check them and try again."), not the spec's first draft.
+  - A "user already exists" error and weak/invalid email errors are shown on the field, not in the alert. Sign-in keeps one generic alert.
+  - All routes are now dynamic (`ƒ` in the build output), as expected: the header reads cookies and `cacheComponents` is off. This includes the home page.
+  - `Navbar` is async. `Header.test.tsx` mocks `Navbar` because jsdom cannot render an async Server Component nested in another component. `Navbar.test.tsx` awaits it directly.
+  - The sign-up page no longer says a 6-digit code is emailed.
+  - Supabase's default email sender allows 2 emails per hour. Keep that in mind for the confirmation spec (custom SMTP).
+  - No test user was created: the real sign-ups were rejected or rate limited, and `auth.users` is empty.
+- **Follow-ups:** The user turns "Confirm email" off and sets the minimum password length to 8. Then run the manual check from the spec (sign up, header shows "Sign out", reload keeps the session, sign out, wrong then right password, duplicate email, delete the test user), verify `invalid_credentials` and `user_already_exists`, and have the user accept the spec before moving it to `specs/completed/`.
+
+### 2026-12-04 — Spec 10 written (email and password auth)
+
+- **Spec:** `specs/10-email-password-auth`
+- **Summary:** Wrote the spec for real email and password authentication with Supabase SSR: Server Actions for sign up, sign in and sign out, a hand-written validator, error mapping, wired forms, and a header that shows "Sign out" when signed in. Nothing is implemented yet; this entry only records that the spec exists.
+- **Key files:** `specs/10-email-password-auth/specs.md`, `docs/backlog.md`
+- **Decisions / notes:** Decided with the user: no email confirmation yet (the 6-digit code is the next spec), no table of our own (only `auth.users`), no Zod yet (added to `docs/backlog.md`), and scope limited to the header signed-in state plus sign out. The user must turn "Confirm email" off and set the minimum password length to 8 in the Supabase dashboard (not possible through the MCP tools). Supabase's error codes (`invalid_credentials`, `user_already_exists`, `weak_password`) are not listed in the docs and must be verified against the real project when implementing. Reading cookies in the header will make every page dynamic, because `cacheComponents` is off.
+- **Follow-ups:** Implement the spec. The MCP Supabase connection was checked read-only: the `public` schema is empty.
+
 ### 2026-12-04 — Spec 09 closed
 
 - **Spec:** `specs/completed/09-auth-screens`
@@ -244,7 +292,8 @@ A running log of completed work on this project. Agents read this at the start o
 - "Featured listings" shows all 30 sample listings.
 - **Vercel (the user does this themself):** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the Vercel project's environment variables, then redeploy. They are inlined at build time, so the deployed site cannot connect until this is done. Then check `/api/health/supabase` on the deployed site.
 - Supabase is connected, but there is no schema, no Row Level Security, and no generated database types yet. Listings are still hardcoded.
-- The sign-in and sign-up screens exist visually (spec 09) but do nothing. Still to do: the auth logic, the email-code Verify screens, the error alert, "Forgot password?", sign-out, and route protection (their own spec).
+- Sign-in, sign-up and sign-out are implemented (spec 10, awaiting the live check). Still to do, each as its own spec: email-code confirmation and its Verify screens, "Forgot password?", route protection, and redirecting signed-in users away from `/sign-in` and `/sign-up`.
+- `proxy.ts` matcher: the regex is written in a normal string with `\.`, which JavaScript turns into `.`, so it matches slightly more than intended. It still works. Fix it outside spec 10.
 - Open question: whether listing photos should move from Vercel Blob to Supabase Storage.
 - `.claude/skills/` symlinks use absolute paths from this machine. Decide whether to commit them or regenerate them with `npx skills add supabase/agent-skills`.
 - `npm install` reports 35 dependency audit findings; dependency remediation is outside `01-rules-compliance`.

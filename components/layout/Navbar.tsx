@@ -2,7 +2,9 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 
 import { SearchBox } from "@/components/layout/SearchBox";
+import { SignOutButton } from "@/components/layout/SignOutButton";
 import { Button } from "@/components/ui/button";
+import { isSignedIn } from "@/lib/auth/is-signed-in";
 
 // There is no "current page" underline: more pages exist than the navbar links to.
 const NAV_LINK_STYLES =
@@ -12,7 +14,9 @@ const NAV_LINK_STYLES =
 const MOBILE_TAP_TARGET_STYLES =
   "max-md:inline-flex max-md:min-h-11 max-md:items-center";
 
-export const Navbar = (): ReactElement => {
+export const Navbar = async (): Promise<ReactElement> => {
+  const signedIn = await isSignedIn();
+
   return (
     <nav
       aria-label="Main"
@@ -42,12 +46,18 @@ export const Navbar = (): ReactElement => {
         <Link href="#" className={`${NAV_LINK_STYLES} max-md:hidden`}>
           Browse
         </Link>
-        <Link
-          href="/sign-in"
-          className={`${NAV_LINK_STYLES} ${MOBILE_TAP_TARGET_STYLES}`}
-        >
-          Sign in
-        </Link>
+        {signedIn ? (
+          <SignOutButton
+            className={`${NAV_LINK_STYLES} ${MOBILE_TAP_TARGET_STYLES} cursor-pointer`}
+          />
+        ) : (
+          <Link
+            href="/sign-in"
+            className={`${NAV_LINK_STYLES} ${MOBILE_TAP_TARGET_STYLES}`}
+          >
+            Sign in
+          </Link>
+        )}
         <Button href="#">Sell</Button>
       </div>
     </nav>

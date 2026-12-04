@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 
 import SignUpPage from "@/app/sign-up/page";
 
+jest.mock("@/lib/auth/actions", () => ({ signUp: jest.fn() }));
+
 describe("SignUpPage", () => {
   it("shows the heading and the create account card", () => {
     render(<SignUpPage />);
@@ -29,6 +31,7 @@ describe("SignUpPage", () => {
   it("has a create account button and terms links", () => {
     render(<SignUpPage />);
 
+    expect(screen.queryByText(/6-digit code/)).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Create account" }),
     ).toBeInTheDocument();

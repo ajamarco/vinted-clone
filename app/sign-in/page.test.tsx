@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 
 import SignInPage from "@/app/sign-in/page";
 
+jest.mock("@/lib/auth/actions", () => ({ signIn: jest.fn() }));
+
 describe("SignInPage", () => {
   it("shows the welcome heading and the sign in card", () => {
     render(<SignInPage />);

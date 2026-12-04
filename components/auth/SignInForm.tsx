@@ -1,14 +1,26 @@
+"use client";
+
 import type { ReactElement } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
 
+import { AuthAlert } from "@/components/auth/AuthAlert";
 import { EmailField } from "@/components/auth/EmailField";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/button";
+import { signIn } from "@/lib/auth/actions";
 
 export const SignInForm = (): ReactElement => {
+  const [state, formAction, isPending] = useActionState(signIn, undefined);
+
   return (
-    <form noValidate className="flex flex-col gap-4">
-      <EmailField id="sign-in-email" />
+    <form action={formAction} noValidate className="flex flex-col gap-4">
+      {state?.message ? <AuthAlert message={state.message} /> : null}
+      <EmailField
+        id="sign-in-email"
+        error={state?.errors?.email?.[0]}
+        defaultValue={state?.email}
+      />
       <div className="flex flex-col gap-1.5">
         <div className="flex items-baseline justify-between">
           <label htmlFor="sign-in-password" className="text-sm font-semibold">
@@ -26,9 +38,10 @@ export const SignInForm = (): ReactElement => {
           name="password"
           autoComplete="current-password"
           placeholder="Your password"
+          error={state?.errors?.password?.[0]}
         />
       </div>
-      <Button type="button" className="mt-2 w-full">
+      <Button type="submit" disabled={isPending} className="mt-2 w-full">
         Sign in
       </Button>
     </form>
