@@ -24,6 +24,14 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-04 — Spec 09 closed
+
+- **Spec:** `specs/completed/09-auth-screens`
+- **Summary:** The user accepted the sign-in and sign-up screens, so the spec folder moved from `specs/` to `specs/completed/`, unchanged. The 390px visual check was not done and is tracked in `docs/backlog.md`.
+- **Key files:** `specs/completed/09-auth-screens/specs.md`, `docs/backlog.md`
+- **Decisions / notes:** The earlier entries that say the spec is "still in `specs/`" are out of date as of this entry.
+- **Follow-ups:** The 390px check (see `docs/backlog.md`).
+
 ### 2026-12-04 — Added docs/backlog.md
 
 - **Spec:** none
