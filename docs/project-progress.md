@@ -24,6 +24,51 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-05 — Spec 11 closed
+
+- **Spec:** `specs/completed/11-field-error-popovers`
+- **Summary:** The user accepted the field error balloons, so the spec folder moved from `specs/` to `specs/completed/`, unchanged. The two entries below that say the spec is "still in `specs/`" are out of date as of this entry.
+- **Key files:** `specs/completed/11-field-error-popovers/specs.md`
+- **Decisions / notes:** The final behaviour is the one in the entry "Field error balloons hide on typing, with a short animation": the balloon stays until the user types, with a 150ms animation. Not checked by eye: 360px, 390px, 430px and 200% zoom, and the sign-in Password balloon possibly covering "Forgot password?" on narrow screens.
+- **Follow-ups:** Those unchecked widths, added to `docs/backlog.md`.
+
+### 2026-12-04 — Field error balloons hide on typing, with a short animation
+
+- **Spec:** `specs/11-field-error-popovers` (still in `specs/`). This supersedes the 2-second auto-hide in the entry below. The spec was updated to match, because the user asked for the change.
+- **Summary:** The balloon now stays until the user types in that field, instead of hiding after 2 seconds. It shows and hides with a 150ms animation: it rises about 4px while fading in, and drops about 4px while fading out. Reduced motion skips the animation.
+- **Key files:** `components/auth/FieldErrorPopover.tsx` (now a plain component with an `isVisible` prop), `EmailField.tsx` (now a Client Component), `PasswordInput.tsx`, `lib/auth/useDismissibleFieldError.ts`, `app/globals.css` (`--animate-field-error-in` and its keyframes), and the tests for each.
+- **Decisions / notes:**
+  - `FIELD_ERROR_DURATION_MS` and the timer are gone. The only effect left in this feature is the focus move.
+  - Typing is detected with `onChange` on the input. The balloon shows again on the next submit, even with the same message, because the forms pass the action state as `errorToken` and the hook resets when it changes.
+  - The input keeps `aria-invalid` and its red border after the balloon hides. The hidden balloon stays in the DOM at zero opacity, so `aria-describedby` still works.
+  - Checked in Edge against the production build at 1280px: both balloons stay after 1.5s, typing in email hides only the email balloon, and a resubmit shows it again (opacity was 0.34 partway through the animation). The button does not move.
+  - Typecheck, lint and 129 tests pass. The production build was made before the browser check. `format:check` only warns about `.mcp.json`.
+- **Follow-ups:** The user approves the look, then the spec moves to `specs/completed/`.
+
+### 2026-12-04 — Field error popovers implemented
+
+- **Spec:** `specs/11-field-error-popovers` (still in `specs/`, awaiting the user's acceptance of the look)
+- **Summary:** Field errors on `/sign-in` and `/sign-up` now show as a balloon above the input with an arrow pointing down, instead of text below it. It fades after 2 seconds. Messages, validation and the `AuthAlert` are unchanged.
+- **Key files:** `components/auth/FieldErrorPopover.tsx` (+ test), `EmailField.tsx`, `PasswordInput.tsx`, `SignInForm.tsx`, `SignUpForm.tsx` (+ test), `lib/auth/useFocusFirstInvalidField.ts`. Deleted: `components/auth/FieldError.tsx`.
+- **Decisions / notes:**
+  - **Change the duration** with `FIELD_ERROR_DURATION_MS` (2000) at the top of `FieldErrorPopover.tsx`.
+  - Hand-made absolutely positioned balloon, no library (the user chose this over Base UI Popover). Colours: `bg-surface`, `border-error`, `text-error`, `shadow-card`. Contrast of `text-error` on `bg-surface` was not measured with a tool.
+  - After it fades the element stays in the DOM at `opacity-0` with `pointer-events-none` and `data-state="hidden"`, not as `sr-only` as the spec said, so `aria-describedby` still works and the fade can animate. The inputs keep `aria-invalid` and the red border.
+  - The timer restarts on every submit: the forms pass the action state as `errorToken`, and the popover resets when that object (or the message) changes.
+  - Focus moves to the first `[aria-invalid="true"]` field after a failed submit, in `useFocusFirstInvalidField`.
+  - **Spec 10 change:** the sign-up password hint ("Use at least 8 characters.") is now always shown. Hiding it while a password error showed moved the submit button up by 26px, which is the shift this spec removes. For a `weak_password` error the field's description reads the error and then the hint.
+  - Checked in Edge against the production build at 1280px and 500px (Playwright, set up in the scratchpad): the balloons sit above their fields as in the reference image, don't overlap, the submit button does not move, no sideways scroll, focus lands on the email field, and both balloons are `hidden` after about 3 seconds. 360px, 390px, 430px and 200% zoom were not checked.
+  - Typecheck, lint, 127 tests and build pass. `format:check` only warns about `.mcp.json` (already unformatted).
+- **Follow-ups:** The user approves the look, then the spec moves to `specs/completed/`. On sign-in, the Password balloon may sit over the "Forgot password?" link on narrow screens. Check it by eye.
+
+### 2026-12-04 — Spec 11 written (field error popovers)
+
+- **Spec:** `specs/11-field-error-popovers`
+- **Summary:** Wrote the spec for showing the auth forms' field errors as a balloon that points up at the field, instead of text under it, so the layout does not shift. Nothing is implemented yet; this entry only records that the spec exists.
+- **Key files:** `specs/11-field-error-popovers/specs.md`
+- **Decisions / notes:** The balloon is absolutely positioned (no popover library), covers field errors only (the `AuthAlert` stays), keeps the error text from spec 10, and moves focus to the first invalid field after a failed submit. `FieldError` is to be replaced, not kept alongside. Decided with the user: the balloon sits above the input with its arrow pointing down (from their reference image), it hides after 2 seconds (constant `FIELD_ERROR_DURATION_MS` in `FieldErrorPopover.tsx`), it uses existing tokens (`bg-surface`, `border-error`, `text-error`), and there is no balloon in the design canvas. After it hides, the message stays in the DOM as `sr-only` and the input stays invalid.
+- **Follow-ups:** Implement it. No open questions.
+
 ### 2026-12-04 — Spec 10 closed
 
 - **Spec:** `specs/completed/10-email-password-auth`

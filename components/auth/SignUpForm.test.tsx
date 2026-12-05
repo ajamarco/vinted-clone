@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { SignUpForm } from "@/components/auth/SignUpForm";
 import { signUp } from "@/lib/auth/actions";
@@ -43,9 +43,9 @@ describe("SignUpForm", () => {
     );
   });
 
-  it("shows a password error in place of the hint", async () => {
+  it("keeps the hint while a password error shows, so the layout does not move", async () => {
     signUpMock.mockResolvedValue({
-      errors: { password: ["Use at least 8 characters."] },
+      errors: { password: ["Choose a stronger password."] },
       email: "you@example.com",
     });
     render(<SignUpForm />);
@@ -53,11 +53,13 @@ describe("SignUpForm", () => {
     await submitForm();
 
     const password = await screen.findByLabelText("Password");
-    await screen.findByText("Use at least 8 characters.");
+    await screen.findByText("Choose a stronger password.");
 
     expect(password).toHaveAttribute("aria-invalid", "true");
-    expect(password).toHaveAccessibleDescription("Use at least 8 characters.");
-    expect(screen.getAllByText("Use at least 8 characters.")).toHaveLength(1);
+    expect(password).toHaveAccessibleDescription(
+      "Choose a stronger password. Use at least 8 characters.",
+    );
+    expect(screen.getByText("Use at least 8 characters.")).toBeInTheDocument();
   });
 
   it("shows an existing account error on the email field", async () => {
@@ -73,6 +75,37 @@ describe("SignUpForm", () => {
       "An account with this email already exists.",
     );
     expect(screen.getByLabelText("Email")).toHaveValue("you@example.com");
+  });
+
+  it("moves focus to the first invalid field after a failed submit", async () => {
+    signUpMock.mockResolvedValue({
+      errors: {
+        email: ["Enter a valid email address."],
+        password: ["Use at least 8 characters."],
+      },
+      email: "you@example.com",
+    });
+    render(<SignUpForm />);
+
+    await submitForm();
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("Email")).toHaveFocus();
+    });
+  });
+
+  it("focuses the password when only the password is invalid", async () => {
+    signUpMock.mockResolvedValue({
+      errors: { password: ["Use at least 8 characters."] },
+      email: "you@example.com",
+    });
+    render(<SignUpForm />);
+
+    await submitForm();
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("Password")).toHaveFocus();
+    });
   });
 
   it("shows a general failure in the alert", async () => {

@@ -9,16 +9,24 @@ import { EmailField } from "@/components/auth/EmailField";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { signIn } from "@/lib/auth/actions";
+import { useFocusFirstInvalidField } from "@/lib/auth/useFocusFirstInvalidField";
 
 export const SignInForm = (): ReactElement => {
   const [state, formAction, isPending] = useActionState(signIn, undefined);
+  const formRef = useFocusFirstInvalidField(state);
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-4">
+    <form
+      ref={formRef}
+      action={formAction}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       {state?.message ? <AuthAlert message={state.message} /> : null}
       <EmailField
         id="sign-in-email"
         error={state?.errors?.email?.[0]}
+        errorToken={state}
         defaultValue={state?.email}
       />
       <div className="flex flex-col gap-1.5">
@@ -39,6 +47,7 @@ export const SignInForm = (): ReactElement => {
           autoComplete="current-password"
           placeholder="Your password"
           error={state?.errors?.password?.[0]}
+          errorToken={state}
         />
       </div>
       <Button type="submit" disabled={isPending} className="mt-2 w-full">

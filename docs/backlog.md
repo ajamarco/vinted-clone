@@ -9,6 +9,12 @@ Small items that are not blockers and can be done later. They are not part of a 
 
 ## Items
 
+### Check the field error balloons on narrow screens
+
+- **What:** Check the balloons on `/sign-in` and `/sign-up` at 360px, 390px, 430px, and at 200% zoom. Look for text cut off, sideways scroll, and on sign-in whether the Password balloon covers the "Forgot password?" link.
+- **From:** `specs/completed/11-field-error-popovers`. Only 1280px and 500px were checked.
+- **Why deferred:** Headless Edge has a minimum window width. Load the page in a 390px iframe (as spec 07 did) or use phone-width dev tools. It is not a blocker.
+
 ### Check the header's "Sign out" button at 390px
 
 - **What:** Check that the signed-in header (the "Sign out" button replacing "Sign in") fits on one row at 360px, 390px, and 430px, with the 44px tap target, and that nothing wraps badly.

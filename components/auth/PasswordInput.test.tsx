@@ -105,3 +105,28 @@ describe("PasswordInput", () => {
     expect(field).toHaveAttribute("placeholder", "Your password");
   });
 });
+
+describe("PasswordInput error balloon", () => {
+  it("hides when the user starts typing", () => {
+    render(
+      <>
+        <label htmlFor="password">Password</label>
+        <PasswordInput
+          id="password"
+          name="password"
+          autoComplete="new-password"
+          placeholder="Create a password"
+          error="Choose a stronger password."
+        />
+      </>,
+    );
+    const balloon = document.querySelector("#password-error");
+    expect(balloon).toHaveAttribute("data-state", "visible");
+
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "a" },
+    });
+
+    expect(balloon).toHaveAttribute("data-state", "hidden");
+  });
+});

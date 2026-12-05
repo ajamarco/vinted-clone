@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import { EmailField } from "@/components/auth/EmailField";
 
@@ -26,5 +26,48 @@ describe("EmailField", () => {
     render(<EmailField id="email" defaultValue="you@example.com" />);
 
     expect(screen.getByLabelText("Email")).toHaveValue("you@example.com");
+  });
+});
+
+describe("EmailField error balloon", () => {
+  const getBalloon = (): HTMLElement | null =>
+    document.querySelector("#email-error");
+
+  it("hides when the user starts typing but stays described", () => {
+    render(<EmailField id="email" error="Enter a valid email address." />);
+    expect(getBalloon()).toHaveAttribute("data-state", "visible");
+
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "a" },
+    });
+
+    expect(getBalloon()).toHaveAttribute("data-state", "hidden");
+    expect(screen.getByLabelText("Email")).toHaveAccessibleDescription(
+      "Enter a valid email address.",
+    );
+  });
+
+  it("shows again after a new submit with the same message", () => {
+    const { rerender } = render(
+      <EmailField
+        id="email"
+        error="Enter a valid email address."
+        errorToken={{}}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "a" },
+    });
+    expect(getBalloon()).toHaveAttribute("data-state", "hidden");
+
+    rerender(
+      <EmailField
+        id="email"
+        error="Enter a valid email address."
+        errorToken={{}}
+      />,
+    );
+
+    expect(getBalloon()).toHaveAttribute("data-state", "visible");
   });
 });

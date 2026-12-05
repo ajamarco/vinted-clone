@@ -9,20 +9,27 @@ import { EmailField } from "@/components/auth/EmailField";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { signUp } from "@/lib/auth/actions";
+import { useFocusFirstInvalidField } from "@/lib/auth/useFocusFirstInvalidField";
 
 const LEGAL_LINK_STYLES = "underline underline-offset-3";
 
 export const SignUpForm = (): ReactElement => {
   const [state, formAction, isPending] = useActionState(signUp, undefined);
-  // The hint is hidden while a password error shows, so the rule is not said twice.
+  const formRef = useFocusFirstInvalidField(state);
   const passwordError = state?.errors?.password?.[0];
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-4">
+    <form
+      ref={formRef}
+      action={formAction}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       {state?.message ? <AuthAlert message={state.message} /> : null}
       <EmailField
         id="sign-up-email"
         error={state?.errors?.email?.[0]}
+        errorToken={state}
         defaultValue={state?.email}
       />
       <div className="flex flex-col gap-1.5">
@@ -35,13 +42,12 @@ export const SignUpForm = (): ReactElement => {
           autoComplete="new-password"
           placeholder="Create a password"
           error={passwordError}
-          aria-describedby={passwordError ? undefined : "sign-up-password-hint"}
+          errorToken={state}
+          aria-describedby="sign-up-password-hint"
         />
-        {passwordError ? null : (
-          <p id="sign-up-password-hint" className="text-text-muted text-sm">
-            Use at least 8 characters.
-          </p>
-        )}
+        <p id="sign-up-password-hint" className="text-text-muted text-sm">
+          Use at least 8 characters.
+        </p>
       </div>
       <Button type="submit" disabled={isPending} className="mt-2 w-full">
         Create account

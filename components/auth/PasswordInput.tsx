@@ -3,10 +3,11 @@
 import type { ReactElement } from "react";
 import { useState } from "react";
 
-import { FieldError } from "@/components/auth/FieldError";
+import { FieldErrorPopover } from "@/components/auth/FieldErrorPopover";
 import { EyeIcon } from "@/components/ui/icons/EyeIcon";
 import { EyeOffIcon } from "@/components/ui/icons/EyeOffIcon";
 import { Input } from "@/components/ui/input";
+import { useDismissibleFieldError } from "@/lib/auth/useDismissibleFieldError";
 
 type PasswordInputProps = {
   id: string;
@@ -14,6 +15,7 @@ type PasswordInputProps = {
   autoComplete: "current-password" | "new-password";
   placeholder: string;
   error?: string;
+  errorToken?: object;
   "aria-describedby"?: string;
 };
 
@@ -23,38 +25,48 @@ export const PasswordInput = ({
   autoComplete,
   placeholder,
   error,
+  errorToken,
   "aria-describedby": ariaDescribedBy,
 }: PasswordInputProps): ReactElement => {
   const [isVisible, setIsVisible] = useState(false);
   const errorId = `${id}-error`;
+  const { isErrorVisible, dismissError } = useDismissibleFieldError(
+    error,
+    errorToken,
+  );
   const describedBy =
     [error ? errorId : undefined, ariaDescribedBy].filter(Boolean).join(" ") ||
     undefined;
 
   return (
-    <>
-      <div className="relative">
-        <Input
-          id={id}
-          name={name}
-          type={isVisible ? "text" : "password"}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          className="pr-12"
+    <div className="relative">
+      <Input
+        id={id}
+        name={name}
+        type={isVisible ? "text" : "password"}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        onChange={dismissError}
+        className="pr-12"
+      />
+      <button
+        type="button"
+        onClick={() => setIsVisible((current) => !current)}
+        aria-label={isVisible ? "Hide password" : "Show password"}
+        aria-pressed={isVisible}
+        className="text-text-muted hover:text-text absolute top-0 right-0.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-md"
+      >
+        {isVisible ? <EyeOffIcon /> : <EyeIcon />}
+      </button>
+      {error ? (
+        <FieldErrorPopover
+          id={errorId}
+          message={error}
+          isVisible={isErrorVisible}
         />
-        <button
-          type="button"
-          onClick={() => setIsVisible((current) => !current)}
-          aria-label={isVisible ? "Hide password" : "Show password"}
-          aria-pressed={isVisible}
-          className="text-text-muted hover:text-text absolute top-0 right-0.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-md"
-        >
-          {isVisible ? <EyeOffIcon /> : <EyeIcon />}
-        </button>
-      </div>
-      {error ? <FieldError id={errorId} message={error} /> : null}
-    </>
+      ) : null}
+    </div>
   );
 };
