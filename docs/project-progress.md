@@ -24,6 +24,29 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-14 — Spec 12 closed
+
+- **Spec:** `specs/completed/12-categories-from-db`
+- **Summary:** The user accepted the spec after reviewing it as working, so the folder moved from `specs/` to `specs/completed/`, unchanged. The entry below that says the spec is "still in `specs/`" is out of date as of this entry.
+- **Key files:** `specs/completed/12-categories-from-db/specs.md`
+- **Decisions / notes:** Re-checked before moving: typecheck (exit 0), lint, 135 tests in 31 suites and `format:check` (only the old `.mcp.json` warning) all pass. No hardcoded `CATEGORIES` list remains. The live `categories` table has nine rows, but position 3 is "Books" (slug `books`), not "Designer" as in the old hardcoded list. The user changed it on purpose in the Supabase dashboard to confirm the bar is linked to the table. The category names are placeholders, so at the user's request the spec was edited to drop the fixed names (seed list, "same nine categories"). No test or component depends on a category name. The build and browser check were not re-run in this task.
+- **Follow-ups:** none.
+
+### 2026-12-05 — Navbar categories from the database
+
+- **Spec:** `specs/12-categories-from-db` (still in `specs/`, awaiting the user's acceptance). The spec was written in this task from the user's request, with defaults for the open details.
+- **Summary:** The category bar no longer hardcodes its nine names. They live in a new `public.categories` table in Supabase, and the header reads them on the server. The page looks the same.
+- **Key files:** `lib/categories/get-categories.ts` (+ test), `types/category.ts`, `components/layout/CategoryBar.tsx` (now takes a `categories` prop, + test), `components/layout/Header.tsx` (now async, + test).
+- **Decisions / notes:**
+  - **Table:** `id` (bigint identity), `name`, `slug`, `position` (all unique), `created_at`. RLS is on, with a `select` policy and grant for `anon` and `authenticated` only, so the app cannot write. Seeded with the nine categories in the old order. Applied with the MCP `apply_migration` (`create_categories_table`). There is no `supabase/migrations` folder in the repo, so the SQL lives only in Supabase's migration history.
+  - `getCategories` returns `[]` on any error, like `isSignedIn`. `CategoryBar` renders nothing for an empty list, so a failed read hides the bar instead of breaking the page.
+  - `Header` is now an async Server Component. `Header.test.tsx` awaits it and mocks `Navbar` and `getCategories`.
+  - Links are still `href="#"`. `slug` is there for later category pages.
+  - Generated database types were not added: it would mean typing the Supabase clients, so `Category` is written by hand for now.
+  - Security advisor shows one warning, unrelated to this work: leaked password protection is off (an Auth setting the user changes in the dashboard).
+  - Checks: typecheck, lint, 135 tests and build pass. `format:check` only warns about `.mcp.json`. Against the production build, the home page HTML lists the nine categories in order. Not looked at in a browser.
+- **Follow-ups:** The user accepts the spec, then it moves to `specs/completed/`. The landing page's "Shop by category" chips (`CategoryChips`) are still hardcoded and were out of scope.
+
 ### 2026-12-05 — Spec 11 closed
 
 - **Spec:** `specs/completed/11-field-error-popovers`
