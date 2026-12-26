@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import type { Database } from "@/types/database";
+
 import { getSupabaseEnv } from "./env";
 
 // Refreshes the Supabase session cookies. It never redirects and never blocks:
@@ -13,7 +15,7 @@ export const updateSession = async (
   try {
     const { url, publishableKey } = getSupabaseEnv();
 
-    const supabase = createServerClient(url, publishableKey, {
+    const supabase = createServerClient<Database>(url, publishableKey, {
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (cookiesToSet) => {

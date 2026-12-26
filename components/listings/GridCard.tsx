@@ -4,15 +4,16 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Tag } from "@/components/ui/Tag";
+import { formatEurPrice } from "@/lib/listings/format-eur-price";
 import type { Condition, ListingBadge } from "@/types/listing";
 
 type GridCardProps = {
-  image: string;
-  brand: string;
-  price: string;
+  imageUrl: string;
+  brand: string | null;
+  priceCents: number;
   condition: Condition;
   title: string;
-  size: string;
+  size: string | null;
   badge?: ListingBadge;
 };
 
@@ -22,9 +23,9 @@ const BADGE_LABELS: Record<ListingBadge, string> = {
 };
 
 export const GridCard = ({
-  image,
+  imageUrl,
   brand,
-  price,
+  priceCents,
   condition,
   title,
   size,
@@ -38,7 +39,7 @@ export const GridCard = ({
       <div className="relative aspect-4/5 w-full">
         {/* Empty alt: the title below already names the listing. */}
         <Image
-          src={image}
+          src={imageUrl}
           alt=""
           fill
           sizes="(max-width: 1024px) 50vw, 25vw"
@@ -59,14 +60,18 @@ export const GridCard = ({
       <div className="flex flex-col gap-0.5 p-3 md:gap-1 md:p-4">
         {/* The design's 0.04em letter spacing has no standard Tailwind step. */}
         <span className="text-text-muted text-xs font-semibold tracking-[0.04em] uppercase md:text-sm">
-          {brand}
+          {brand ?? "Unbranded"}
         </span>
         <span className="font-heading line-clamp-2 text-base leading-tight font-semibold md:text-xl">
           {title}
         </span>
         <div className="mt-1.5 flex items-baseline justify-between md:mt-2">
-          <span className="font-semibold">{price}</span>
-          <span className="text-text-muted text-[13px] md:text-sm">{size}</span>
+          <span className="font-semibold">{formatEurPrice(priceCents)}</span>
+          {size !== null && (
+            <span className="text-text-muted text-[13px] md:text-sm">
+              {size}
+            </span>
+          )}
         </div>
         {/* The mobile design does not show the condition. */}
         <Tag className="mt-2 hidden self-start md:inline-flex">{condition}</Tag>

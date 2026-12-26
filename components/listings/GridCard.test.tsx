@@ -3,9 +3,9 @@ import { render, screen } from "@testing-library/react";
 import { GridCard } from "@/components/listings/GridCard";
 
 const cardProps = {
-  image: "/image001.webp",
+  imageUrl: "/image001.webp",
   brand: "Zara",
-  price: "£18.00",
+  priceCents: 1800,
   condition: "Like new",
   title: "Floral Midi Dress",
   size: "UK 12",
@@ -18,7 +18,7 @@ describe("GridCard", () => {
     const link = screen.getByRole("link", { name: /Floral Midi Dress/ });
 
     expect(link).toHaveAttribute("href", "#");
-    expect(link).toHaveAccessibleName(/£18\.00/);
+    expect(link).toHaveAccessibleName(/€18\.00/);
   });
 
   it("shows the brand, title, price, size and condition", () => {
@@ -26,7 +26,7 @@ describe("GridCard", () => {
 
     expect(screen.getByText("Zara")).toBeInTheDocument();
     expect(screen.getByText("Floral Midi Dress")).toBeInTheDocument();
-    expect(screen.getByText("£18.00")).toBeInTheDocument();
+    expect(screen.getByText("€18.00")).toBeInTheDocument();
     expect(screen.getByText("UK 12")).toBeInTheDocument();
     expect(screen.getByText("Like new")).toBeInTheDocument();
   });
@@ -45,5 +45,12 @@ describe("GridCard", () => {
     render(<GridCard {...cardProps} badge={badge} />);
 
     expect(screen.getByText(label)).toBeInTheDocument();
+  });
+
+  it("shows a fallback brand and omits a missing size", () => {
+    render(<GridCard {...cardProps} brand={null} size={null} />);
+
+    expect(screen.getByText("Unbranded")).toBeInTheDocument();
+    expect(screen.queryByText("UK 12")).not.toBeInTheDocument();
   });
 });

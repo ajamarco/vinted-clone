@@ -9,6 +9,30 @@ Small items that are not blockers and can be done later. They are not part of a 
 
 ## Items
 
+### Rename the merged listing read policies
+
+- **What:** In `supabase/migrations/20261214210850_consolidate_listing_read_policies.sql`, the policy "Sellers can read their listings" on `public.listings` and "Sellers can read their listing images" on `public.listing_images` now also allow reading active rows. Rename them (for example "Active or own listings are readable") in a new migration.
+- **From:** `specs/completed/13-listings-database-and-storage`. The second migration merged the public and owner read policies to avoid multiple permissive policies per role, but kept the old names.
+- **Why deferred:** Only the names are misleading; the access rules are correct. Do it with the spec 14 migration.
+
+### Add a separate listing-card type
+
+- **What:** Spec 13 asks for "an explicit listing-card shape". `Listing` in `types/listing.ts` was changed in place instead. Add a `ListingCard` type (only the fields the card needs) if listings later need more fields than the card.
+- **From:** `specs/completed/13-listings-database-and-storage`.
+- **Why deferred:** `Listing` already contains only card fields today, so nothing is exposed that should not be.
+
+### Remove the temporary seed-upload Auth user and Storage policy
+
+- **What:** In the Supabase dashboard, hard-delete the `spec13-storage-uploader` Auth user (now soft-deleted and banned) and drop its one-time policy on `storage.objects` (now set to always deny).
+- **From:** `specs/completed/13-listings-database-and-storage`. The MCP server required explicit confirmation for a hard delete or drop.
+- **Why deferred:** Both are inert, so there is no risk in waiting.
+
+### Make `formatEurPrice` safe against a bad price
+
+- **What:** `formatEurPrice` throws a `RangeError` for a negative, fractional or non-finite value, and a throw while rendering a card would break the home page. Database constraints keep prices between 1 and 100,000,000 cents, so this cannot happen today. Decide whether to catch it where a card is built if prices ever come from another source.
+- **From:** `specs/completed/13-listings-database-and-storage`.
+- **Why deferred:** Not reachable with the current data.
+
 ### Check the field error balloons on narrow screens
 
 - **What:** Check the balloons on `/sign-in` and `/sign-up` at 360px, 390px, 430px, and at 200% zoom. Look for text cut off, sideways scroll, and on sign-in whether the Password balloon covers the "Forgot password?" link.

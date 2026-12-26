@@ -1,9 +1,11 @@
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { Database } from "@/types/database";
+
 import { getSupabaseEnv } from "./env";
 
-export const createClient = (): SupabaseClient => {
+export const createClient = (): SupabaseClient<Database> => {
   const { url, publishableKey } = getSupabaseEnv();
-  return createBrowserClient(url, publishableKey);
+  return createBrowserClient<Database>(url, publishableKey);
 };

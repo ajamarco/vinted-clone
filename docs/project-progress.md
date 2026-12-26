@@ -24,6 +24,31 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-26 — Spec 13 closed
+
+- **Spec:** `specs/completed/13-listings-database-and-storage`
+- **Summary:** The user reviewed the implementation and accepted it, so the folder moved from `specs/` to `specs/completed/`, unchanged. The entry below that says the spec is awaiting acceptance is out of date as of this entry.
+- **Key files:** `specs/completed/13-listings-database-and-storage/specs.md`
+- **Decisions / notes:** Re-checked before closing: typecheck, lint, 151 tests in 33 suites and the production build pass; `format:check` shows only the old `.mcp.json` warning. The live database holds 30 active listings, 10 featured, 30 cover images (position 0), no listing with a seller, RLS on all three tables, and the seed object in the `listing-images` bucket. The review found no missing requirement. Deviations that were accepted as they are: `Listing` in `types/listing.ts` was changed in place instead of adding a separate listing-card type, and a second migration merged the public and owner read policies into one policy per role (same access, but the policy name "Sellers can read their listings" now also covers active rows).
+- **Design change decided, not built:** The user does not want listings without a seller. Spec 14 should seed demo sellers, make `listings.seller_id` required, and delete a user's listings when their profile is deleted. See "Known gaps / next steps". Spec 13's "nullable `seller_id`" decision stays as the record of what was approved at the time.
+- **Follow-ups:** Spec 14 (listing ownership). Small leftovers are in `docs/backlog.md`.
+
+### 2026-12-14 — Listings database and Storage implemented
+
+- **Spec:** `specs/13-listings-database-and-storage`
+- **Summary:** Replaced the hardcoded listing feed with live Supabase data. Added `profiles`, `listings`, and ordered `listing_images` tables, RLS and Storage policies, 30 seeded listings, 10 featured listings, generated database types, EUR cent formatting, and a tested public `listing-images` seed object.
+- **Key files:** `supabase/migrations/20261214205555_create_listings_database_and_storage.sql`, `supabase/migrations/20261214210850_consolidate_listing_read_policies.sql`, `types/database.ts`, `lib/listings/get-featured-listings.ts`, `lib/listings/format-eur-price.ts`, `components/listings/FeaturedListings.tsx`, `components/listings/ProductGrid.tsx`, `components/listings/GridCard.tsx`, `next.config.ts`
+- **Decisions / notes:** Prices are stored as EUR cents, all 30 original numeric prices were relabelled as EUR demo values, seed listings are active with no seller, and the home page shows 10 featured rows ordered newest first. Live RLS checks passed for anonymous draft isolation, owner reads/writes, non-owner protection, owner-folder Storage uploads, and seed-folder write denial. Typecheck, lint, 151 tests, and build pass. The full format check has only the pre-existing `.mcp.json` warning. Production rendering returned 200 with 10 Supabase-backed cards; at a narrow viewport all 10 images loaded and there was no horizontal overflow. The advisor now shows only the pre-existing leaked-password warning and an informational unused category FK index retained for future category filtering.
+- **Follow-ups:** The user reviews and accepts the implementation before the spec moves to `specs/completed/`. A temporary `spec13-storage-uploader` Auth row created for the binary seed upload is soft-deleted and banned, and its temporary Storage policy is set to always deny because the MCP server required explicit confirmation for a hard delete/drop; remove both through the dashboard when desired. The next work is listing detail/category browsing, then the seller profile/create-listing flow.
+
+### 2026-12-14 — Spec 13 written
+
+- **Spec:** `specs/13-listings-database-and-storage`
+- **Summary:** Wrote the implementation contract for replacing the 30 hardcoded listings with Supabase data and Storage. It defines a minimal `profiles`, `listings`, and ordered `listing_images` model, RLS and owner-scoped Storage policies, EUR integer-cent prices, all 30 seed rows, 10 featured items, a reusable demo image upload, generated types, the server-side featured query, and the required frontend wiring and tests.
+- **Key files:** `specs/13-listings-database-and-storage/specs.md`
+- **Decisions / notes:** The read-focused MVP uses Supabase Storage, supports multiple images, keeps profile data to `display_name`, uses `draft`/`active`/`sold`, stores EUR as cents, and selects the home feed with `is_featured`. Seed rows intentionally have no seller because no fake Auth user is needed; new application rows are owner-scoped through RLS. Category, detail, create-listing, search, and checkout flows remain out of scope.
+- **Follow-ups:** Implement spec 13, then move the spec to `specs/completed/` only after the user accepts the result.
+
 ### 2026-12-14 — Spec 12 closed
 
 - **Spec:** `specs/completed/12-categories-from-db`
@@ -357,11 +382,12 @@ A running log of completed work on this project. Agents read this at the start o
 
 - Font Awesome is still loaded in `app/layout.tsx` only for the logo icon. Remove it when the logo is replaced.
 - Sale listings show a "Sale" badge only, with no sale price or original price.
-- "Featured listings" shows all 30 sample listings.
 - **Vercel (the user does this themself):** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the Vercel project's environment variables, then redeploy. They are inlined at build time, so the deployed site cannot connect until this is done. Then check `/api/health/supabase` on the deployed site.
-- Supabase is connected, but there is no schema, no Row Level Security, and no generated database types yet. Listings are still hardcoded.
+- Supabase now has categories, profiles, listings, ordered listing images, Storage, RLS, generated types, and a database-backed featured feed. Seller profile setup and create/edit listing flows are still unbuilt.
+- **Next spec (14), listing ownership:** every listing must have a seller. Today the 30 seed listings have `seller_id = null`, and `seller_id` uses `on delete set null`, so deleting a profile would leave anonymous listings behind. Plan: (1) create 3 to 5 demo sellers (Auth users through the Admin API with the `service_role` key kept off the repo and with no usable password, then their `profiles` rows); (2) assign the 30 listings to them; (3) make `listings.seller_id` `not null` and change its foreign key to `on delete cascade`, so deleting a user removes their profile, listings and images; (4) decide what a ban does (banning only sets `banned_until` on `auth.users` and hides nothing, so options are a profile flag or moving the listings out of `active`); (5) decide how Storage files are removed when an account is deleted, since the cascade only removes rows; (6) create each user's profile automatically at sign-up (database trigger) or add a profile-setup step, because the 5 existing Auth users have no profile and cannot create listings. Use a new migration and do not edit the two applied ones.
+- Sold listings are removed by the cascade above. Revisit if order or offer history is added.
 - Sign-in, sign-up and sign-out are implemented (spec 10, awaiting the live check). Still to do, each as its own spec: email-code confirmation and its Verify screens, "Forgot password?", route protection, and redirecting signed-in users away from `/sign-in` and `/sign-up`.
 - `proxy.ts` matcher: the regex is written in a normal string with `\.`, which JavaScript turns into `.`, so it matches slightly more than intended. It still works. Fix it outside spec 10.
-- Open question: whether listing photos should move from Vercel Blob to Supabase Storage.
+- The temporary `spec13-storage-uploader` Auth row is soft-deleted/banned and its one-time Storage policy is set to deny; hard-delete/drop both from the Supabase dashboard when cleanup confirmation is available.
 - `.claude/skills/` symlinks use absolute paths from this machine. Decide whether to commit them or regenerate them with `npx skills add supabase/agent-skills`.
 - `npm install` reports 35 dependency audit findings; dependency remediation is outside `01-rules-compliance`.

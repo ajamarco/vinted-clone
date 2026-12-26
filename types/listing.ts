@@ -4,11 +4,11 @@ export type ListingBadge = "new" | "sale";
 
 export type Listing = {
   id: number;
-  image: string;
-  brand: string;
-  price: string;
+  imageUrl: string;
+  brand: string | null;
+  priceCents: number;
   condition: Condition;
   title: string;
-  size: string;
+  size: string | null;
   badge?: ListingBadge;
 };

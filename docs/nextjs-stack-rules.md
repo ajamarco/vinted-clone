@@ -12,11 +12,11 @@ These rules apply to the frontend of this project. They work together with the p
 - shadcn/ui components
 - Jest with React Testing Library
 - Prettier with the Tailwind plugin
-- Supabase for the database and authentication (`@supabase/supabase-js`, `@supabase/ssr`)
+- Supabase for the database, authentication, and listing image storage (`@supabase/supabase-js`, `@supabase/ssr`)
 - Stripe for payments, through the backend
-- Vercel Blob for image storage
 
-Stripe and Vercel Blob are unchanged by the Supabase integration (spec 08).
+Stripe was unchanged by the Supabase integration (spec 08). Listing images moved
+to Supabase Storage in spec 13.
 
 ## Supabase
 
@@ -27,6 +27,9 @@ Stripe and Vercel Blob are unchanged by the Supabase integration (spec 08).
 - Read environment variables through `getSupabaseEnv` in `lib/supabase/env.ts`, so a missing variable fails with a clear message.
 - The publishable key is the only Supabase key allowed in `NEXT_PUBLIC_` variables. Never use a secret or `service_role` key in frontend code. If one is needed later, keep it in a variable without the `NEXT_PUBLIC_` prefix and use it only on the server.
 - Enable Row Level Security on every table in the `public` schema.
+- Store listing images in the public `listing-images` Storage bucket. Keep
+  object paths under the authenticated user's ID and enforce owner-scoped
+  `storage.objects` policies for writes.
 - `.env.local` holds the real values and is not committed. `.env.example` lists the variable names with placeholders.
 
 ## Project Structure

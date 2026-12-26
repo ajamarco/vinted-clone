@@ -2,8 +2,11 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 
 import { ProductGrid } from "@/components/listings/ProductGrid";
+import { getFeaturedListings } from "@/lib/listings/get-featured-listings";
 
-export const FeaturedListings = (): ReactElement => {
+export const FeaturedListings = async (): Promise<ReactElement> => {
+  const listings = await getFeaturedListings();
+
   return (
     <section
       id="featured"
@@ -24,7 +27,7 @@ export const FeaturedListings = (): ReactElement => {
           View all
         </Link>
       </div>
-      <ProductGrid />
+      <ProductGrid listings={listings} />
     </section>
   );
 };
