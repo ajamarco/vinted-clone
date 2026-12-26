@@ -9,6 +9,15 @@ Small items that are not blockers and can be done later. They are not part of a 
 
 ## Items
 
+### Stop sign-up from revealing which emails are registered
+
+- **What:** Signing up with an email that already has an account shows "An account with this email already exists." under the Email field. Anyone can use this to test whether an email is registered with us (account enumeration), which helps scammers and phishers. Show the same neutral result whether or not the email exists, for example "If this email can be used, we sent you a message to continue", and do not show a field-level "already exists" error.
+- **Where:** `lib/auth/map-auth-error.ts` (the `user_already_exists` case, and its test) and the sign-up flow in `lib/auth/actions.ts`. Sign-in is already fine: it says "That email and password don't match" for both a wrong email and a wrong password.
+- **Note:** As I understand it, Supabase only reports an existing email at sign-up when "Confirm email" is off. With it on, Supabase hides the difference itself, and the app then shows the same "check your email" screen for everyone. So the real fix is probably tied to the email-code confirmation work already listed in "Known gaps / next steps". Check this against the Supabase docs before designing it.
+- **Also check later:** the "Forgot password?" flow must not reveal whether an email exists either, and rate limiting on sign-up and sign-in attempts.
+- **From:** the user, while testing spec 14 (signing up twice with the same email).
+- **Why deferred:** It is not part of spec 14, and the proper fix depends on turning on email confirmation.
+
 ### Rename the merged listing read policies
 
 - **What:** In `supabase/migrations/20261214210850_consolidate_listing_read_policies.sql`, the policy "Sellers can read their listings" on `public.listings` and "Sellers can read their listing images" on `public.listing_images` now also allow reading active rows. Rename them (for example "Active or own listings are readable") in a new migration.

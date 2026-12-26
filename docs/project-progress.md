@@ -24,6 +24,35 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-26 — Spec 14 closed
+
+- **Spec:** `specs/completed/14-profile-on-sign-up`
+- **Summary:** The user accepted the spec, so the folder moved from `specs/` to `specs/completed/`, unchanged. The entry below that says the spec is "still in `specs/`" is out of date as of this entry.
+- **Key files:** `specs/completed/14-profile-on-sign-up/specs.md`
+- **Decisions / notes:** After the test account was removed, the user signed up through the browser form and the live database showed a new profile named `Member d18798` (matching the first six characters of the user's id), with 6 users and 6 profiles. While testing, the user signed up a second time with the same email and saw "An account with this email already exists.", which reveals which emails are registered. That was not caused by this spec and was not changed; it is in `docs/backlog.md`.
+- **Follow-ups:** Spec 15 (listing ownership). The sign-up error leak is in `docs/backlog.md`.
+
+### 2026-12-26 — Profile on sign-up implemented
+
+- **Spec:** `specs/14-profile-on-sign-up` (still in `specs/`, awaiting the user's acceptance)
+- **Summary:** A trigger on `auth.users` now creates a `public.profiles` row for every new account, named `Member ` plus the first six characters of the user's id. The same migration filled in profiles for the 5 existing accounts. No application code changed.
+- **Key files:** `supabase/migrations/20261226144302_create_profile_on_sign_up.sql`, `docs/nextjs-stack-rules.md`
+- **Decisions / notes:**
+  - `public.handle_new_user()` is `security definer` with `search_path = ''`, uses `on conflict (id) do nothing`, and has execute revoked from `public`, `anon` and `authenticated`. It is the only `security definer` function in the project.
+  - Applied with the MCP `apply_migration` as `create_profile_on_sign_up`; the committed file is the same SQL and carries the version the server assigned.
+  - Verified live: before 5 users and 0 profiles, after 5 and 5 with no user missing a profile and every name matching `Member xxxxxx`; the trigger is an enabled row-level `after insert`; the backfill re-run inserted 0 rows; an insert into `auth.users` inside a rolled-back block produced the right profile and left nothing behind; calling `/rest/v1/rpc/handle_new_user` as `anon` returns 404 (function not exposed); `anon` and `authenticated` have no execute privilege. A real sign-up through the Auth API (the call `supabase.auth.signUp` makes) returned a session and created `Member 5c78f2`, so the trigger works under the Auth system's own role. The advisor shows only the old leaked-password warning.
+  - The regenerated types equal the committed `types/database.ts` (the function has no entry in `Functions`), so that file did not change.
+  - The sign-up was made against the Auth API with curl, not by clicking through the browser form. The app's sign-up code was not changed.
+- **Follow-ups:** The test account `spec14-signup-test@example.com` was deleted with the user's approval; its profile went with it through the cascade, leaving 5 users and 5 profiles. Spec 15 (listing ownership) is next.
+
+### 2026-12-26 — Spec 14 written
+
+- **Spec:** `specs/14-profile-on-sign-up`
+- **Summary:** Wrote the spec for creating a `profiles` row automatically at sign-up with a database trigger on `auth.users`, plus a backfill in the same migration for the 5 accounts that have no profile. No screen or application code changes.
+- **Key files:** `specs/14-profile-on-sign-up/specs.md`
+- **Decisions / notes:** The default display name is `Member ` plus the first six characters of the user's id (not the email, because `profiles` is publicly readable and an email over 50 characters would break the name check and fail the sign-up). The backfill is SQL in the migration, not a separate script. Changing the name later needs no schema change, since the existing update policy allows it. The earlier plan for a single "listing ownership" spec is split: this spec is the profile trigger, and listing ownership (demo sellers, required `seller_id`, cascade) becomes spec 15.
+- **Follow-ups:** Implement spec 14, then move it to `specs/completed/` only after the user accepts it.
+
 ### 2026-12-26 — Spec 13 closed
 
 - **Spec:** `specs/completed/13-listings-database-and-storage`
@@ -384,7 +413,8 @@ A running log of completed work on this project. Agents read this at the start o
 - Sale listings show a "Sale" badge only, with no sale price or original price.
 - **Vercel (the user does this themself):** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the Vercel project's environment variables, then redeploy. They are inlined at build time, so the deployed site cannot connect until this is done. Then check `/api/health/supabase` on the deployed site.
 - Supabase now has categories, profiles, listings, ordered listing images, Storage, RLS, generated types, and a database-backed featured feed. Seller profile setup and create/edit listing flows are still unbuilt.
-- **Next spec (14), listing ownership:** every listing must have a seller. Today the 30 seed listings have `seller_id = null`, and `seller_id` uses `on delete set null`, so deleting a profile would leave anonymous listings behind. Plan: (1) create 3 to 5 demo sellers (Auth users through the Admin API with the `service_role` key kept off the repo and with no usable password, then their `profiles` rows); (2) assign the 30 listings to them; (3) make `listings.seller_id` `not null` and change its foreign key to `on delete cascade`, so deleting a user removes their profile, listings and images; (4) decide what a ban does (banning only sets `banned_until` on `auth.users` and hides nothing, so options are a profile flag or moving the listings out of `active`); (5) decide how Storage files are removed when an account is deleted, since the cascade only removes rows; (6) create each user's profile automatically at sign-up (database trigger) or add a profile-setup step, because the 5 existing Auth users have no profile and cannot create listings. Use a new migration and do not edit the two applied ones.
+- **Spec 14 (written), profile on sign-up:** a trigger creates each new user's profile, and the 5 existing users get one. This covers item (6) of the plan below.
+- **Spec 15 (not written), listing ownership:** every listing must have a seller. Today the 30 seed listings have `seller_id = null`, and `seller_id` uses `on delete set null`, so deleting a profile would leave anonymous listings behind. Plan: (1) create 3 to 5 demo sellers (Auth users through the Admin API with the `service_role` key kept off the repo and with no usable password, then their `profiles` rows); (2) assign the 30 listings to them; (3) make `listings.seller_id` `not null` and change its foreign key to `on delete cascade`, so deleting a user removes their profile, listings and images; (4) decide what a ban does (banning only sets `banned_until` on `auth.users` and hides nothing, so options are a profile flag or moving the listings out of `active`); (5) decide how Storage files are removed when an account is deleted, since the cascade only removes rows; (6) create each user's profile automatically at sign-up (database trigger) or add a profile-setup step, because the 5 existing Auth users have no profile and cannot create listings. Use a new migration and do not edit the two applied ones.
 - Sold listings are removed by the cascade above. Revisit if order or offer history is added.
 - Sign-in, sign-up and sign-out are implemented (spec 10, awaiting the live check). Still to do, each as its own spec: email-code confirmation and its Verify screens, "Forgot password?", route protection, and redirecting signed-in users away from `/sign-in` and `/sign-up`.
 - `proxy.ts` matcher: the regex is written in a normal string with `\.`, which JavaScript turns into `.`, so it matches slightly more than intended. It still works. Fix it outside spec 10.

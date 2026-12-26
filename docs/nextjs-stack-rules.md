@@ -27,6 +27,7 @@ to Supabase Storage in spec 13.
 - Read environment variables through `getSupabaseEnv` in `lib/supabase/env.ts`, so a missing variable fails with a clear message.
 - The publishable key is the only Supabase key allowed in `NEXT_PUBLIC_` variables. Never use a secret or `service_role` key in frontend code. If one is needed later, keep it in a variable without the `NEXT_PUBLIC_` prefix and use it only on the server.
 - Enable Row Level Security on every table in the `public` schema.
+- Every account gets a `public.profiles` row from the `on_auth_user_created` trigger on `auth.users` (spec 14), named `Member ` plus six characters of the user's id. Never create profiles in application code, and never call `public.handle_new_user()` from the app; it is not executable by `anon` or `authenticated`.
 - Store listing images in the public `listing-images` Storage bucket. Keep
   object paths under the authenticated user's ID and enforce owner-scoped
   `storage.objects` policies for writes.
