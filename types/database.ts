@@ -84,7 +84,7 @@ export type Database = {
           id: number;
           is_featured: boolean;
           price_cents: number;
-          seller_id: string | null;
+          seller_id: string;
           size: string | null;
           status: string;
           title: string;
@@ -101,7 +101,7 @@ export type Database = {
           id?: never;
           is_featured?: boolean;
           price_cents: number;
-          seller_id?: string | null;
+          seller_id: string;
           size?: string | null;
           status?: string;
           title: string;
@@ -117,7 +117,7 @@ export type Database = {
           id?: never;
           is_featured?: boolean;
           price_cents?: number;
-          seller_id?: string | null;
+          seller_id?: string;
           size?: string | null;
           status?: string;
           title?: string;
@@ -143,21 +143,27 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string;
+          deleted_at: string | null;
           display_name: string;
           id: string;
+          status: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          deleted_at?: string | null;
           display_name: string;
           id: string;
+          status?: string;
           updated_at?: string;
         };
         Update: {
           created_at?: string;
+          deleted_at?: string | null;
           display_name?: string;
           id?: string;
+          status?: string;
           updated_at?: string;
         };
         Relationships: [];

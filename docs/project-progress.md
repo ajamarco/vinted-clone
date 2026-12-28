@@ -24,6 +24,83 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-28 — Spec 16 closed
+
+- **Spec:** `specs/completed/16-profile-status`
+- **Summary:** The user accepted the spec, so the folder moved from `specs/` to `specs/completed/`, unchanged. The entry below that says the spec is "still in `specs/`" is out of date as of this entry.
+- **Key files:** `specs/completed/16-profile-status/specs.md`
+- **Decisions / notes:** The spec text does not mention column grants. The column-grant gap found during implementation is recorded in the "Profile status implemented" entry and in `docs/nextjs-stack-rules.md`, not in the spec, because finished specs are not edited. Nothing changed in the code or the database.
+- **Follow-ups:** Spec 17: align the migration files with the live database (see "Known gaps / next steps"). Later: "delete my account" and an admin suspend flow that also block sign-in, and legal erasure (`docs/backlog.md`).
+
+### 2026-12-28 — Profile grants rule added to the stack rules; migration gap noted
+
+- **Spec:** none (follow-up to `specs/16-profile-status`)
+- **Summary:** Added the rule about per-column grants on `profiles` to the Supabase section of `docs/nextjs-stack-rules.md`: new `profiles` columns are private until granted in the migration that adds them. Also recorded in "Known gaps / next steps" that the spec 12 `categories` migration file is missing from `supabase/migrations/`, as the seed for the next spec (aligning migration files with the live database). No code or database change.
+- **Key files:** `docs/nextjs-stack-rules.md`, `docs/project-progress.md`
+- **Decisions / notes:** The user treats this Supabase project as a dev environment shared with the team, not production. Migrations are meant to cover database structure and seed data only; Auth settings, keys, the seed image upload and the demo accounts are known to be outside them.
+- **Follow-ups:** The next spec described under "Known gaps / next steps". Spec 16 still awaits the user's acceptance.
+
+### 2026-12-28 — Profile status implemented
+
+- **Spec:** `specs/16-profile-status` (still in `specs/`, awaiting the user's acceptance)
+- **Summary:** `profiles` now has `status` (`active`, `suspended`, `deleted`; default `active`) and `deleted_at`. Only listings (and their images) from `active` sellers are public, in the database policies and in the home page query. Nothing is deleted when an account is suspended or deleted. Nothing in the app sets the status yet.
+- **Key files:** `supabase/migrations/20261228184528_add_profile_status.sql`, `supabase/migrations/20261228184628_limit_profile_columns_readable.sql`, `lib/listings/get-featured-listings.ts` (+ test), `types/database.ts`
+- **Decisions / notes:**
+  - Checks on `status`, and on `deleted_at` being set exactly when the status is `deleted`. Users can only update `display_name` on their own profile (column grant), so nobody can change their own status.
+  - The four read policies (listings and listing images, for visitors and for signed-in users) were renamed and, for listings, now require an active seller; signed-in sellers still see their own listings. The images policies only got new names: they read `listings` through a subquery, which already follows the listing policies. This removes the backlog item about renaming the merged policies.
+  - `listings_seller_id_fkey` is now `on delete restrict`. Deleting a profile that owns listings is refused. A profile with no listings can still be deleted.
+  - **Gotcha, not in the spec:** grants on `profiles` are per column, and `anon` and `authenticated` also had a table-wide select, so `deleted_at` was readable by everyone after the first migration. A second migration replaced the table-wide select with a column list (`id`, `display_name`, `created_at`, `updated_at`, `status`). The new `status` column also needed an explicit select grant, because the read policies look it up as the visitor. The app does not read `profiles` directly. Any future column on `profiles` must be granted explicitly if it should be readable.
+  - The home page query joins `profiles` with an inner join (`profiles!inner(status)`) and filters on `profiles.status = 'active'`. It is needed even with the policy, because a signed-in seller may read their own non-public listings.
+  - Verified live, each state in a block that rolls back (no account was left changed): visitors read 30 listings and 30 images; with one demo seller suspended they read 24 and 24, and the same when that seller is deleted; the owner still reads their own 6; another user sees none of them. A user can update their own display name, not `status` or `deleted_at`. Unknown status, `deleted` without a date, and a date without `deleted` are all rejected. Deleting a profile with listings fails; a throw-away account got `active` from the existing trigger. After the second migration `deleted_at` is not readable by `anon` or `authenticated`. Final state: 11 users and profiles, all `active`, 30 listings. The advisor shows only the old leaked-password warning and two unused-index notes (`listings_category_id_idx`, `listing_images_listing_id_idx`).
+  - Typecheck, lint, 151 tests and build pass; `format:check` only warns about `.mcp.json`. The production home page returns 200 with 10 listing images plus 4 hero images, so the new join works against the real project. `types/database.ts` was edited by hand to the generated types for `profiles` only (the generated file is not Prettier-formatted).
+  - The first status check script used `set local role` inside a block that raised an error to report results, which rolls everything back.
+- **Follow-ups:** The user accepts the spec, then it moves to `specs/completed/`. Later specs: "delete my account" and an admin suspend flow (both must also block sign-in, which the status alone does not), and the legal erasure decision in `docs/backlog.md`.
+
+### 2026-12-28 — Spec 16 rewritten as profile status
+
+- **Spec:** `specs/16-profile-status` (replaces `specs/16-delete-seller-cascade`, whose folder was removed because nothing was implemented)
+- **Summary:** After discussing deletion with the user, spec 16 no longer uses `on delete cascade`. It adds `profiles.status` (`active`, `suspended`, `deleted`, default `active`) and `deleted_at`, shows listings only from `active` sellers (database policy plus the featured listings query), keeps all data, and changes the seller foreign key to `on delete restrict`. Nothing is implemented yet.
+- **Key files:** `specs/16-profile-status/specs.md`, `docs/backlog.md`
+- **Decisions / notes:** One status column instead of two booleans (`enabled`/`deleted`), because two booleans allow a meaningless state. A user must not be able to set their own status: the existing update policy allows any column, so the spec revokes table-wide update and grants only `display_name`. Nothing sets the status from the app yet, and it does not block sign-in; both are later specs. Legal erasure and Storage cleanup are in the backlog as a team decision. The spec also renames the two listing read policies (backlog item removed when implemented). The entry below describes the earlier cascade version.
+- **Follow-ups:** Implement spec 16.
+
+### 2026-12-28 — Spec 16 written (delete a seller with their listings)
+
+- **Spec:** `specs/16-delete-seller-cascade` (superseded by the entry above)
+- **Summary:** Wrote the spec for changing `listings_seller_id_fkey` to `on delete cascade`, so deleting an account removes its profile, listings and image rows. Nothing is implemented yet; this entry only records that the spec exists.
+- **Key files:** `specs/16-delete-seller-cascade/specs.md`, `docs/backlog.md`
+- **Decisions / notes:** The other links in the chain already cascade (`profiles` to `auth.users`, `listing_images` to `listings`), so one foreign key changes. Decided with the user: bans are left out; Storage files are not deleted and the cleanup goes to `docs/backlog.md`. The user first chose a database trigger for the files, but it was dropped: Supabase's docs say never to delete Storage data with SQL (it leaves orphaned files), and all 30 listing images point to one shared file, `seed/image001.webp`, which a row-based cleanup would delete for everyone. The check must run in a rolled-back transaction with a throw-away user, never by deleting a demo account.
+- **Follow-ups:** Implement spec 16.
+
+### 2026-12-28 — Spec 15 closed
+
+- **Spec:** `specs/completed/15-listing-sellers`
+- **Summary:** The user accepted the spec, so the folder moved from `specs/` to `specs/completed/`, unchanged. The entries below that say the spec is "still in `specs/`" are out of date as of this entry.
+- **Key files:** `specs/completed/15-listing-sellers/specs.md`
+- **Decisions / notes:** Nothing changed in the code or the database.
+- **Follow-ups:** Spec 16: deleting sellers (cascade, bans, Storage cleanup).
+
+### 2026-12-28 — Listing sellers implemented
+
+- **Spec:** `specs/15-listing-sellers` (still in `specs/`, awaiting the user's acceptance)
+- **Summary:** The 30 seed listings now belong to the five demo accounts, 6 each, and `listings.seller_id` is `not null`. No application code changed.
+- **Key files:** `supabase/migrations/20261228131842_assign_listing_sellers.sql`, `types/database.ts` (`seller_id` is now `string`, required on insert)
+- **Decisions / notes:**
+  - The migration checks that `example-acc01` to `example-acc05@gmail.com` exist with profiles (raises a clear error otherwise), deals the listings with no seller out by id order to the accounts ordered by email, then sets `not null`. It matches by email, not id. Applied with the MCP `apply_migration` as `assign_listing_sellers`; the committed file is the same SQL with the server's version.
+  - Verified live: each account owns exactly 6 (acc01 has ids 1, 6, 11, 16, 21, 26, and so on up to acc05 with 5, 10, … 30); 0 listings without a seller; the column is `is_nullable = NO`; an insert without a seller inside a block fails with a not-null violation. The advisor shows only the old leaked-password warning.
+  - The foreign key is still `on delete set null`, so deleting a profile that owns listings now fails. The five demo accounts cannot be deleted until the next spec (cascade, bans, Storage cleanup).
+  - `types/database.ts` was edited to match the generated types (only the three `seller_id` lines changed), because the committed file is Prettier-formatted and the generated one is not.
+  - Production build: home page returns 200 with 10 listing images plus the 4 hero images. Typecheck, lint, 151 tests and build pass. `SignInForm.test.tsx` failed once in a full run (`toHaveAccessibleDescription`) and passed alone and on the rerun, so it may be flaky. `format:check` only warns about `.mcp.json`.
+- **Follow-ups:** The user accepts the spec, then it moves to `specs/completed/`. Next: deletion rules (cascade, bans, Storage cleanup).
+
+### 2026-12-28 — Spec 15 written (listing sellers)
+
+- **Spec:** `specs/15-listing-sellers`
+- **Summary:** Wrote the spec for linking the 30 seed listings to five demo seller accounts and making `listings.seller_id` `not null`. Nothing is implemented yet; this entry only records that the spec exists.
+- **Key files:** `specs/15-listing-sellers/specs.md`
+- **Decisions / notes:** Decided with the user: the sellers are `example-acc01` to `example-acc05@gmail.com` (all five already exist with profiles, checked read-only); the listings are split 6 each, dealt out in turn by listing id; `seller_id` becomes `not null`; the foreign key stays `on delete set null` for now, so deleting a seller is blocked until the next spec (cascade, bans, Storage cleanup), now planned as spec 16. The migration assigns by email, not by id, and raises a clear error if the five accounts are missing. Profile names stay `Member xxxxxx`. At the time of writing: 11 users, 30 listings, all with a null seller.
+- **Follow-ups:** Implement spec 15, then spec 16 for deletion. The backlog's policy rename is still open.
+
 ### 2026-12-26 — Spec 14 closed
 
 - **Spec:** `specs/completed/14-profile-on-sign-up`
@@ -409,12 +486,13 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Known gaps / next steps
 
+- **Next spec (not written): align the migration files with the live database**, so the database can be rebuilt from `supabase/migrations/` alone. Known gap: the spec 12 `categories` table was applied through the MCP as `create_categories_table` (version `20261205115051`), but its SQL file is not in `supabase/migrations/`. The spec 13 migration needs that table (`listings.category_id` references it), so a rebuild fails at that step. Recreate the file from the live table, matching the recorded version. Then compare the rest of the live schema (tables, constraints, indexes, policies, grants, triggers, functions, Storage bucket and policies) with the files, and check that a fresh project replays them in order. Out of scope on purpose, because the migrations are about structure: Auth dashboard settings (confirm email, minimum password length, leaked password protection), keys and environment variables, the seed image upload, and the five demo accounts (spec 15's migration stops with a clear error if they are missing).
 - Font Awesome is still loaded in `app/layout.tsx` only for the logo icon. Remove it when the logo is replaced.
 - Sale listings show a "Sale" badge only, with no sale price or original price.
 - **Vercel (the user does this themself):** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the Vercel project's environment variables, then redeploy. They are inlined at build time, so the deployed site cannot connect until this is done. Then check `/api/health/supabase` on the deployed site.
 - Supabase now has categories, profiles, listings, ordered listing images, Storage, RLS, generated types, and a database-backed featured feed. Seller profile setup and create/edit listing flows are still unbuilt.
 - **Spec 14 (written), profile on sign-up:** a trigger creates each new user's profile, and the 5 existing users get one. This covers item (6) of the plan below.
-- **Spec 15 (not written), listing ownership:** every listing must have a seller. Today the 30 seed listings have `seller_id = null`, and `seller_id` uses `on delete set null`, so deleting a profile would leave anonymous listings behind. Plan: (1) create 3 to 5 demo sellers (Auth users through the Admin API with the `service_role` key kept off the repo and with no usable password, then their `profiles` rows); (2) assign the 30 listings to them; (3) make `listings.seller_id` `not null` and change its foreign key to `on delete cascade`, so deleting a user removes their profile, listings and images; (4) decide what a ban does (banning only sets `banned_until` on `auth.users` and hides nothing, so options are a profile flag or moving the listings out of `active`); (5) decide how Storage files are removed when an account is deleted, since the cascade only removes rows; (6) create each user's profile automatically at sign-up (database trigger) or add a profile-setup step, because the 5 existing Auth users have no profile and cannot create listings. Use a new migration and do not edit the two applied ones.
+- **Spec 15 (done), listing sellers; spec 16 (implemented, awaiting acceptance), profile status:** the demo sellers exist, every listing has a seller, `seller_id` is required, and a profile `status` hides listings from suspended or deleted sellers without deleting anything. Items (4) and (5) below were answered that way (no cascade, no deletes). Still open: a flow that sets the status and blocks sign-in, and legal erasure (see `docs/backlog.md`). Original plan: (1) create 3 to 5 demo sellers (Auth users through the Admin API with the `service_role` key kept off the repo and with no usable password, then their `profiles` rows); (2) assign the 30 listings to them; (3) make `listings.seller_id` `not null` and change its foreign key to `on delete cascade`, so deleting a user removes their profile, listings and images; (4) decide what a ban does (banning only sets `banned_until` on `auth.users` and hides nothing, so options are a profile flag or moving the listings out of `active`); (5) decide how Storage files are removed when an account is deleted, since the cascade only removes rows; (6) create each user's profile automatically at sign-up (database trigger) or add a profile-setup step, because the 5 existing Auth users have no profile and cannot create listings. Use a new migration and do not edit the two applied ones.
 - Sold listings are removed by the cascade above. Revisit if order or offer history is added.
 - Sign-in, sign-up and sign-out are implemented (spec 10, awaiting the live check). Still to do, each as its own spec: email-code confirmation and its Verify screens, "Forgot password?", route protection, and redirecting signed-in users away from `/sign-in` and `/sign-up`.
 - `proxy.ts` matcher: the regex is written in a normal string with `\.`, which JavaScript turns into `.`, so it matches slightly more than intended. It still works. Fix it outside spec 10.

@@ -22,9 +22,10 @@ export const getFeaturedListings = async (): Promise<Listing[]> => {
     const { data, error } = await supabase
       .from("listings")
       .select(
-        "id, brand, price_cents, condition, title, size, badge, listing_images!inner(storage_path)",
+        "id, brand, price_cents, condition, title, size, badge, listing_images!inner(storage_path), profiles!inner(status)",
       )
       .eq("status", "active")
+      .eq("profiles.status", "active")
       .eq("is_featured", true)
       .eq("listing_images.position", 0)
       .order("created_at", { ascending: false })

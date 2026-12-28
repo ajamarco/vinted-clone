@@ -9,6 +9,13 @@ Small items that are not blockers and can be done later. They are not part of a 
 
 ## Items
 
+### Legal erasure and Storage files for deleted accounts
+
+- **What:** Spec 16 keeps everything when an account is suspended or deleted (a `status` column hides the listings, nothing is removed). If the law (GDPR or similar) requires removing a deleted user's data, decide with the team what goes and what stays (sold listings may have to be kept for finance records), anonymise the profile name and email, and remove the user's files from the `listing-images` bucket through the Storage API from a server-side flow with a server-only secret key (never `NEXT_PUBLIC_`). Never remove `seed/image001.webp`: all 30 seed listings share it.
+- **Not a database trigger:** Supabase's Storage docs say never to delete Storage data with SQL, because deleting `storage.objects` rows leaves the real file orphaned.
+- **From:** `specs/16-profile-status`, discussed with the user.
+- **Why deferred:** A team and legal decision, and no user has uploaded a listing image yet.
+
 ### Stop sign-up from revealing which emails are registered
 
 - **What:** Signing up with an email that already has an account shows "An account with this email already exists." under the Email field. Anyone can use this to test whether an email is registered with us (account enumeration), which helps scammers and phishers. Show the same neutral result whether or not the email exists, for example "If this email can be used, we sent you a message to continue", and do not show a field-level "already exists" error.
@@ -17,12 +24,6 @@ Small items that are not blockers and can be done later. They are not part of a 
 - **Also check later:** the "Forgot password?" flow must not reveal whether an email exists either, and rate limiting on sign-up and sign-in attempts.
 - **From:** the user, while testing spec 14 (signing up twice with the same email).
 - **Why deferred:** It is not part of spec 14, and the proper fix depends on turning on email confirmation.
-
-### Rename the merged listing read policies
-
-- **What:** In `supabase/migrations/20261214210850_consolidate_listing_read_policies.sql`, the policy "Sellers can read their listings" on `public.listings` and "Sellers can read their listing images" on `public.listing_images` now also allow reading active rows. Rename them (for example "Active or own listings are readable") in a new migration.
-- **From:** `specs/completed/13-listings-database-and-storage`. The second migration merged the public and owner read policies to avoid multiple permissive policies per role, but kept the old names.
-- **Why deferred:** Only the names are misleading; the access rules are correct. Do it with the spec 14 migration.
 
 ### Add a separate listing-card type
 

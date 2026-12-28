@@ -28,6 +28,7 @@ to Supabase Storage in spec 13.
 - The publishable key is the only Supabase key allowed in `NEXT_PUBLIC_` variables. Never use a secret or `service_role` key in frontend code. If one is needed later, keep it in a variable without the `NEXT_PUBLIC_` prefix and use it only on the server.
 - Enable Row Level Security on every table in the `public` schema.
 - Every account gets a `public.profiles` row from the `on_auth_user_created` trigger on `auth.users` (spec 14), named `Member ` plus six characters of the user's id. Never create profiles in application code, and never call `public.handle_new_user()` from the app; it is not executable by `anon` or `authenticated`.
+- Read access on `public.profiles` is granted per column (`id`, `display_name`, `created_at`, `updated_at`, `status`), not for the whole table, and users can only update `display_name` (spec 16). A new `profiles` column is therefore private by default. If `anon` or `authenticated` should read it, grant it in the same migration that adds the column, for example `grant select (new_column) on public.profiles to anon, authenticated;`. Do the same with `grant update (...)` only if users may change it. Row policies cannot hide columns; grants decide that. Tables such as `listings` still have table-wide grants, so check a new column's grants before adding anything private there.
 - Store listing images in the public `listing-images` Storage bucket. Keep
   object paths under the authenticated user's ID and enforce owner-scoped
   `storage.objects` policies for writes.

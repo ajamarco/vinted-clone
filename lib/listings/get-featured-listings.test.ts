@@ -65,6 +65,10 @@ describe("getFeaturedListings", () => {
 
     expect(fromMock).toHaveBeenCalledWith("listings");
     expect(queryBuilder.eq).toHaveBeenCalledWith("status", "active");
+    expect(queryBuilder.eq).toHaveBeenCalledWith("profiles.status", "active");
+    expect(selectMock).toHaveBeenCalledWith(
+      expect.stringContaining("profiles!inner(status)"),
+    );
     expect(queryBuilder.eq).toHaveBeenCalledWith("is_featured", true);
     expect(queryBuilder.eq).toHaveBeenCalledWith("listing_images.position", 0);
     expect(limitMock).toHaveBeenCalledWith(10);
