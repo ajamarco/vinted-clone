@@ -34,6 +34,14 @@ to Supabase Storage in spec 13.
   `storage.objects` policies for writes.
 - `.env.local` holds the real values and is not committed. `.env.example` lists the variable names with placeholders.
 
+## Database migrations
+
+- Every database change is a file in `supabase/migrations/`, with the same SQL and version as what is applied. Changes made by hand in the dashboard are not reproducible, so record them in a migration.
+- State grants explicitly in the migration. Do not rely on a project's default privileges.
+- `supabase/config.jsonc` keeps `auto_expose_new_tables` off, like the live project, and turns automatic migrations off so `supabase start` gives an empty database.
+
+To check that the database still rebuilds from these files, or to set up a new project, follow `docs/database-rebuild-test.md`.
+
 ## Project Structure
 
 - No `src/` directory. `app/` and `components/` sit at the project root.

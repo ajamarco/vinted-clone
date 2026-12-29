@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Database
+
+The database is built from the files in `supabase/migrations/`. To test that on your own computer, follow [Test that the database can be rebuilt](docs/database-rebuild-test.md).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

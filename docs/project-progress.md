@@ -24,6 +24,44 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-29 — Spec 17 closed
+
+- **Spec:** `specs/completed/17-align-migrations`
+- **Summary:** The user accepted the spec, so the folder moved from `specs/` to `specs/completed/`, unchanged. Earlier entries that say it is still in `specs/` are out of date as of this entry.
+- **Key files:** `specs/completed/17-align-migrations/specs.md`
+- **Decisions / notes:** Nothing changed in the code or the database. The spec names `supabase/config.toml`; the CLI created `supabase/config.jsonc`.
+- **Follow-ups:** none.
+
+### 2026-12-29 — Database rebuild instructions in their own file
+
+- **Spec:** none (follow-up to `specs/17-align-migrations`)
+- **Summary:** The rebuild test instructions moved from `docs/nextjs-stack-rules.md` to `docs/database-rebuild-test.md`, and `README.md` links to them. This supersedes the location given in the entry below.
+- **Key files:** `docs/database-rebuild-test.md`, `README.md`, `docs/nextjs-stack-rules.md`
+- **Decisions / notes:** One copy only; the stack rules point to it.
+- **Follow-ups:** none.
+
+### 2026-12-28 — Migration files aligned with the live database
+
+- **Spec:** `specs/17-align-migrations` (still in `specs/`, awaiting the user's acceptance)
+- **Summary:** An empty local Supabase database can now be rebuilt from `supabase/migrations/`, and it matches the live one. Restored the missing `categories` file and added two small migrations (the `Books` rename and sequence privileges), both applied live where they change nothing.
+- **Key files:** `supabase/migrations/20261205115051_create_categories_table.sql`, `20261228192723_rename_designer_category_to_books.sql`, `20261228193735_limit_sequence_privileges.sql`, `supabase/config.jsonc`, `supabase/local/create-demo-accounts.sql`, `docs/nextjs-stack-rules.md`
+- **Decisions / notes:**
+  - All seven earlier files match the SQL recorded live (ignoring comments and whitespace).
+  - Compared tables, columns, constraints, indexes, policies, table, column and function grants, functions, triggers, the bucket and the seed rows: identical. Policies exclude the temporary spec 13 one. Sequence grants: live `categories_id_seq` showed no explicit list before the new migration, which is the owner-only default.
+  - The CLI (3.8.0) creates `config.jsonc`, not the `config.toml` the spec names.
+  - With `auto_expose_new_tables` on, the rebuild gives extra table and function grants. It must be off.
+  - `supabase start` would apply migrations and fail at the demo accounts, so `db.migrations.enabled` is false. That also makes `db reset` and `db push` skip migrations.
+  - How to run the test: "Database migrations" in `docs/nextjs-stack-rules.md`.
+- **Follow-ups:** The user accepts the spec, then it moves to `specs/completed/`. Rebuilding a hosted project is untried.
+
+### 2026-12-28 — Spec 17 written (align migration files)
+
+- **Spec:** `specs/17-align-migrations`
+- **Summary:** Wrote the spec for making the database rebuildable from `supabase/migrations/` alone. Nothing is implemented yet; only the live database was read.
+- **Key files:** `specs/17-align-migrations/specs.md`
+- **Decisions / notes:** The missing `categories` SQL is stored in `supabase_migrations.schema_migrations.statements`, so it is restored from there. The dashboard rename to "Books" gets its own small migration. The temporary spec 13 Storage policy is left out (no recorded migration creates it). The rebuild is proven on a local Supabase stack in Docker.
+- **Follow-ups:** The user reviews the spec, then it is implemented.
+
 ### 2026-12-28 — Spec 16 closed
 
 - **Spec:** `specs/completed/16-profile-status`
@@ -486,7 +524,7 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Known gaps / next steps
 
-- **Next spec (not written): align the migration files with the live database**, so the database can be rebuilt from `supabase/migrations/` alone. Known gap: the spec 12 `categories` table was applied through the MCP as `create_categories_table` (version `20261205115051`), but its SQL file is not in `supabase/migrations/`. The spec 13 migration needs that table (`listings.category_id` references it), so a rebuild fails at that step. Recreate the file from the live table, matching the recorded version. Then compare the rest of the live schema (tables, constraints, indexes, policies, grants, triggers, functions, Storage bucket and policies) with the files, and check that a fresh project replays them in order. Out of scope on purpose, because the migrations are about structure: Auth dashboard settings (confirm email, minimum password length, leaked password protection), keys and environment variables, the seed image upload, and the five demo accounts (spec 15's migration stops with a clear error if they are missing).
+- `anon` and `authenticated` hold `truncate`, `references`, `trigger` and `maintain` on the public tables, from the project defaults. The Data API offers no way to use them, but a later migration could revoke them.
 - Font Awesome is still loaded in `app/layout.tsx` only for the logo icon. Remove it when the logo is replaced.
 - Sale listings show a "Sale" badge only, with no sale price or original price.
 - **Vercel (the user does this themself):** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the Vercel project's environment variables, then redeploy. They are inlined at build time, so the deployed site cannot connect until this is done. Then check `/api/health/supabase` on the deployed site.
