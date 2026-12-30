@@ -38,7 +38,7 @@ describe("Navbar", () => {
       ).toHaveAttribute("href", "/sign-in");
       expect(
         within(navigation).getByRole("link", { name: "Sell" }),
-      ).toBeInTheDocument();
+      ).toHaveAttribute("href", "/sell");
     });
 
     it("does not offer to sign out", async () => {
@@ -74,7 +74,7 @@ describe("Navbar", () => {
       ).toBeInTheDocument();
       expect(
         within(navigation).getByRole("link", { name: "Sell" }),
-      ).toBeInTheDocument();
+      ).toHaveAttribute("href", "/sell");
     });
   });
 

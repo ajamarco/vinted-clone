@@ -11,7 +11,11 @@ import { Button } from "@/components/ui/button";
 import { signIn } from "@/lib/auth/actions";
 import { useFocusFirstInvalidField } from "@/lib/auth/useFocusFirstInvalidField";
 
-export const SignInForm = (): ReactElement => {
+type SignInFormProps = {
+  next?: string;
+};
+
+export const SignInForm = ({ next }: SignInFormProps): ReactElement => {
   const [state, formAction, isPending] = useActionState(signIn, undefined);
   const formRef = useFocusFirstInvalidField(state);
 
@@ -22,6 +26,7 @@ export const SignInForm = (): ReactElement => {
       noValidate
       className="flex flex-col gap-4"
     >
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       {state?.message ? <AuthAlert message={state.message} /> : null}
       <EmailField
         id="sign-in-email"

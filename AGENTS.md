@@ -10,6 +10,10 @@ Before starting any coding task, read every Markdown file currently present in `
 
 Apply all instructions in these files together. When the stack-specific guidance conflicts with a personal coding rule, follow the stack-specific guidance for this project. Re-check `docs/` at the start of each task so that newly added documentation is not missed.
 
+# How to work on specs
+
+Writing and implementing specs follows `docs/spec-driven-development.md` only. Read it before writing a spec, not just before coding. It overrides any installed plugin or skill workflow, such as Superpowers: no plan files, no subagents or reviewers, and no extra steps unless the user asks.
+
 # This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.

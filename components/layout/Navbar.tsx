@@ -58,7 +58,7 @@ export const Navbar = async (): Promise<ReactElement> => {
             Sign in
           </Link>
         )}
-        <Button href="#">Sell</Button>
+        <Button href="/sell">Sell</Button>
       </div>
     </nav>
   );

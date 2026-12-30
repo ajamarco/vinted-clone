@@ -35,6 +35,15 @@ describe("SignUpForm", () => {
     expect(formData?.get("password")).toBe("short");
   });
 
+  it("sends next to the sign up action", async () => {
+    signUpMock.mockResolvedValue(undefined);
+    render(<SignUpForm next="/sell" />);
+
+    await submitForm();
+
+    expect(signUpMock.mock.calls[0]?.[1]?.get("next")).toBe("/sell");
+  });
+
   it("describes the password with the hint before any error", () => {
     render(<SignUpForm />);
 
@@ -70,6 +79,7 @@ describe("SignUpForm", () => {
     render(<SignUpForm />);
 
     await submitForm();
+    await screen.findByText("An account with this email already exists.");
 
     expect(await screen.findByLabelText("Email")).toHaveAccessibleDescription(
       "An account with this email already exists.",

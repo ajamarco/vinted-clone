@@ -24,6 +24,41 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-30 — Spec 18 closed
+
+- **Spec:** `specs/completed/18-add-listing-page`
+- **Summary:** The user accepted the spec, so the folder moved from `specs/` to `specs/completed/`, unchanged. Earlier entries that say it is still in `specs/` are out of date as of this entry.
+- **Key files:** `specs/completed/18-add-listing-page/specs.md`
+- **Decisions / notes:** Nothing changed in the code.
+- **Follow-ups:** The listing form on `/sell` comes in a later spec.
+
+### 2026-12-30 — Spec process rules made explicit
+
+- **Spec:** none
+- **Summary:** At the user's request, `AGENTS.md` and `docs/spec-driven-development.md` now say that specs follow the project's own rules only, not plugin workflows. Removed `specs/18-add-listing-page/plan.md`.
+- **Key files:** `AGENTS.md`, `docs/spec-driven-development.md`
+- **Decisions / notes:** A spec folder holds `specs.md` only. No subagents or reviewers unless asked. The two form test fixes from spec 18 stay.
+- **Follow-ups:** Spec 18 still awaits the user's acceptance.
+
+### 2026-12-30 — Add listing page implemented
+
+- **Spec:** `specs/18-add-listing-page` (still in `specs/`, awaiting the user's acceptance)
+- **Summary:** New signed-in-only `/sell` placeholder page, linked from "Sell" and both "List an item" links. Signed-out visitors go to `/sign-in?next=/sell` and return to `/sell` after sign-in or sign-up.
+- **Key files:** `app/sell/page.tsx`, `components/listings/AddListing.tsx`, `lib/auth/redirect-paths.ts`, `lib/auth/actions.ts`, `app/sign-in/page.tsx`, `app/sign-up/page.tsx`
+- **Decisions / notes:**
+  - `next` is followed only if it exactly matches `ALLOWED_REDIRECT_PATHS`. A new page that needs "sign in, then come back" is added to that list.
+  - A protected page checks `isSignedIn()` itself; `proxy.ts` still never redirects.
+  - Fixed a timing race in two existing tests in `SignInForm` and `SignUpForm` (they checked the error text before it appeared).
+- **Follow-ups:** The user tries a real sign-in and sign-up from "Sell" (not done: no account), then accepts the spec. The listing form comes in a later spec.
+
+### 2026-12-29 — Spec 18 written (add listing page)
+
+- **Spec:** `specs/18-add-listing-page`
+- **Summary:** Wrote the spec for a signed-in-only `/sell` placeholder page, linked from "Sell" and both "List an item" links, with a return to `/sell` after sign-in or sign-up. Nothing is implemented yet.
+- **Key files:** `specs/18-add-listing-page/specs.md`
+- **Decisions / notes:** The user chose to return to `/sell` after sign-in and to include the "List an item" links. The listing form fields are not decided yet.
+- **Follow-ups:** The user reviews the spec, then it is planned and implemented.
+
 ### 2026-12-29 — Spec 17 closed
 
 - **Spec:** `specs/completed/17-align-migrations`

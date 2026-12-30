@@ -4,12 +4,21 @@ import type { ReactElement } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { SignInForm } from "@/components/auth/SignInForm";
+import { getAllowedRedirectPath } from "@/lib/auth/redirect-paths";
 
 export const metadata: Metadata = {
   title: "Sign in — Wontid",
 };
 
-const SignInPage = (): ReactElement => {
+type SignInPageProps = {
+  searchParams: Promise<{ next?: string | string[] }>;
+};
+
+const SignInPage = async ({
+  searchParams,
+}: SignInPageProps): Promise<ReactElement> => {
+  const next = getAllowedRedirectPath((await searchParams).next);
+
   return (
     <AuthFrame
       eyebrow="Welcome back"
@@ -21,9 +30,9 @@ const SignInPage = (): ReactElement => {
         heading="Sign in"
         switchPrompt="New to Wontid?"
         switchLinkLabel="Create an account"
-        switchHref="/sign-up"
+        switchHref={next ? `/sign-up?next=${next}` : "/sign-up"}
       >
-        <SignInForm />
+        <SignInForm next={next ?? undefined} />
       </AuthCard>
     </AuthFrame>
   );

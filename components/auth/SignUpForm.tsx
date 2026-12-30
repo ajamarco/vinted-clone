@@ -13,7 +13,11 @@ import { useFocusFirstInvalidField } from "@/lib/auth/useFocusFirstInvalidField"
 
 const LEGAL_LINK_STYLES = "underline underline-offset-3";
 
-export const SignUpForm = (): ReactElement => {
+type SignUpFormProps = {
+  next?: string;
+};
+
+export const SignUpForm = ({ next }: SignUpFormProps): ReactElement => {
   const [state, formAction, isPending] = useActionState(signUp, undefined);
   const formRef = useFocusFirstInvalidField(state);
   const passwordError = state?.errors?.password?.[0];
@@ -25,6 +29,7 @@ export const SignUpForm = (): ReactElement => {
       noValidate
       className="flex flex-col gap-4"
     >
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       {state?.message ? <AuthAlert message={state.message} /> : null}
       <EmailField
         id="sign-up-email"

@@ -30,6 +30,19 @@ describe("Footer", () => {
     expect(links.map((link) => link.textContent)).toEqual(labels);
   });
 
+  it("points only the listing link at the sell page", () => {
+    render(<Footer />);
+
+    expect(screen.getByRole("link", { name: "List an item" })).toHaveAttribute(
+      "href",
+      "/sell",
+    );
+    expect(screen.getByRole("link", { name: "Shipping" })).toHaveAttribute(
+      "href",
+      "#",
+    );
+  });
+
   it("shows the copyright line with the current year", () => {
     render(<Footer />);
 

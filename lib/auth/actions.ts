@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { mapAuthError, type AuthErrorLike } from "@/lib/auth/map-auth-error";
+import { getAllowedRedirectPath } from "@/lib/auth/redirect-paths";
 import {
   validateCredentials,
   type CredentialsMode,
@@ -68,7 +69,7 @@ const submitCredentials = async (
     return mapAuthError(error, validation.email);
   }
 
-  redirect("/");
+  redirect(getAllowedRedirectPath(formData.get("next")) ?? "/");
 };
 
 export const signUp = async (

@@ -27,7 +27,7 @@ describe("Hero", () => {
     ).toHaveAttribute("href", "#featured");
     expect(screen.getByRole("link", { name: "List an item" })).toHaveAttribute(
       "href",
-      "#",
+      "/sell",
     );
   });
 

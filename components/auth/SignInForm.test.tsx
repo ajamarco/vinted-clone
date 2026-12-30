@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { SignInForm } from "@/components/auth/SignInForm";
 import { signIn } from "@/lib/auth/actions";
@@ -67,6 +67,7 @@ describe("SignInForm", () => {
     render(<SignInForm />);
 
     await submitForm();
+    await screen.findByText("Enter your email address.");
 
     expect(await screen.findByLabelText("Email")).toHaveAccessibleDescription(
       "Enter your email address.",
@@ -74,6 +75,18 @@ describe("SignInForm", () => {
     expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(
       "Enter your password.",
     );
+  });
+
+  it("sends next on every attempt", async () => {
+    signInMock.mockResolvedValue({ message: "No", email: "you@example.com" });
+    render(<SignInForm next="/sell" />);
+
+    await submitForm();
+    await screen.findByRole("alert");
+    await submitForm();
+
+    await waitFor(() => expect(signInMock).toHaveBeenCalledTimes(2));
+    expect(signInMock.mock.calls[1]?.[1]?.get("next")).toBe("/sell");
   });
 
   it("keeps the forgot password link", () => {

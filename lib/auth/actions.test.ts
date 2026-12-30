@@ -13,10 +13,17 @@ jest.mock("@/lib/supabase/server", () => ({
   createClient: (): unknown => createClientMock(),
 }));
 
-const buildFormData = (email: string, password: string): FormData => {
+const buildFormData = (
+  email: string,
+  password: string,
+  next?: string,
+): FormData => {
   const formData = new FormData();
   formData.set("email", email);
   formData.set("password", password);
+  if (next !== undefined) {
+    formData.set("next", next);
+  }
   return formData;
 };
 
@@ -106,7 +113,7 @@ describe("auth actions", () => {
 
       const state = await signUp(
         undefined,
-        buildFormData("you@example.com", "long-enough"),
+        buildFormData("you@example.com", "long-enough", "/sell"),
       );
 
       expect(state).toEqual({
@@ -222,6 +229,24 @@ describe("auth actions", () => {
 
       expect(state?.message).toBe("Something went wrong. Try again.");
       expect(JSON.stringify(state)).not.toContain("NEXT_PUBLIC");
+    });
+  });
+
+  describe.each([
+    ["signIn", signIn],
+    ["signUp", signUp],
+  ])("%s destination", (_name, action) => {
+    it.each([
+      ["/sell", "/sell"],
+      ["https://example.com", "/"],
+      ["//example.com", "/"],
+    ])("with next %s redirects to %s", async (next, destination) => {
+      await action(
+        undefined,
+        buildFormData("you@example.com", "long-enough", next),
+      );
+
+      expect(redirect).toHaveBeenCalledWith(destination);
     });
   });
 

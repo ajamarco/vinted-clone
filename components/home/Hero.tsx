@@ -50,7 +50,7 @@ export const Hero = (): ReactElement => {
           </p>
           <div className="mt-2 flex flex-col gap-3 md:mt-0 md:flex-row md:flex-wrap">
             <Button href="#featured">Start browsing</Button>
-            <Button href="#" variant="secondary">
+            <Button href="/sell" variant="secondary">
               List an item
             </Button>
           </div>

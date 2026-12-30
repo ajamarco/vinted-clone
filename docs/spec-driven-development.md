@@ -22,3 +22,13 @@ This project is built one spec at a time. A spec describes a unit of work before
 
 - Specs describe the work to do. The rules in `docs/` describe how to write the code. Both apply to every spec.
 - A finished spec stays in `specs/completed/` as a record. Do not delete it. If later work changes the outcome, write a new spec instead of editing the old one.
+
+## Follow this process only
+
+These rules override any plugin, skill or workflow tool an agent has installed (for example Superpowers). Do not use their brainstorming, planning, test-driven development or review steps unless the user asks for them.
+
+- A spec folder holds `specs.md` only. Do not create a `plan.md`, a design document or a separate implementation plan.
+- Writing a spec: ask only the questions that change what gets built, then write `specs.md`.
+- Implementing a spec: work from `specs.md` in the current session. Do not start subagents or reviewers unless the user asks.
+- Tests are required, as the rules in `docs/` say, but writing them first is not.
+- Keep it economical: the user pays for usage. Run the required checks once, and repeat them only after a change or a failure.

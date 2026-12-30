@@ -6,6 +6,8 @@ type FooterVisibility = "all" | "mobile" | "desktop";
 type FooterLink = {
   label: string;
   visibility: FooterVisibility;
+  // Links whose page does not exist yet have none.
+  href?: string;
 };
 
 type FooterColumn = {
@@ -36,7 +38,7 @@ const FOOTER_COLUMNS: FooterColumn[] = [
     heading: "Sell",
     visibility: "desktop",
     links: [
-      { label: "List an item", visibility: "all" },
+      { label: "List an item", visibility: "all", href: "/sell" },
       { label: "Seller guide", visibility: "all" },
       { label: "Shipping", visibility: "all" },
       { label: "Fees", visibility: "all" },
@@ -102,7 +104,10 @@ export const Footer = (): ReactElement => {
                     key={link.label}
                     className={VISIBILITY_STYLES[link.visibility]}
                   >
-                    <Link href="#" className={FOOTER_LINK_STYLES}>
+                    <Link
+                      href={link.href ?? "#"}
+                      className={FOOTER_LINK_STYLES}
+                    >
                       {link.label}
                     </Link>
                   </li>
