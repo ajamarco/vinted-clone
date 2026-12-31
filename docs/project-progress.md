@@ -5,9 +5,11 @@ A running log of completed work on this project. Agents read this at the start o
 ## How to use this file
 
 - **Start of a task:** read this whole file before writing code.
-- **End of a task:** as soon as the task is complete, add a new entry at the **top** of the "Completed work" list (newest first). Do this before reporting the task as done.
+- **One entry per spec:** add it once the spec is implemented, not when it is written or revised. Later changes to that spec's work, including the user's acceptance, update the same entry.
+- **Tasks without a spec:** add one entry when the task is complete.
+- New entries go at the **top** of the "Completed work" list (newest first). Add them before reporting the task as done.
 - Keep entries short and factual. Record what exists now, not the process.
-- If a later task changes or replaces earlier work, add a new entry and note what it supersedes. Do not rewrite history.
+- If a later spec or task changes or replaces earlier work, note what it supersedes in its own entry. Do not rewrite the earlier one.
 - Move anything left unfinished or deferred into "Known gaps / next steps".
 
 ### Entry template
@@ -23,6 +25,20 @@ A running log of completed work on this project. Agents read this at the start o
 ```
 
 ## Completed work
+
+### 2026-12-31 — Item page
+
+- **Spec:** `specs/completed/20-item-page` (accepted by the user)
+- **Summary:** Home page cards open a public placeholder page at `/items/{code}-{slug}`. The code is a new random 12-character `listings.public_id`.
+- **Key files:** `app/items/[item]/page.tsx`, `components/listings/ItemDetails.tsx`, `lib/listings/item-path.ts`, `get-listing.ts`, `supabase/migrations/20261231134125_add_listing_public_id.sql`, `types/database.ts`
+- **Decisions / notes:**
+  - The internal id never appears in an address. A missing or old slug gets a 308 to the correct one; an unknown, hidden or invalid code gets a 404; a failed read shows the error page.
+  - `authenticated` now writes `listings` per column, so a new column must be granted (see the stack rules).
+  - Verified live: 30 listings with 30 distinct codes; a seller cannot insert or update `public_id` but can still insert and update otherwise (rolled back). The security advisor shows only the old leaked-password warning.
+  - Against the production build: 10 card links, 200 with the heading and tab title, 308 for code-only and old slug, 404 for `/items/1`, `/items/abc` and an unused code.
+  - Typecheck, lint, 207 tests and build pass. `format:check` only warns about `.mcp.json`. `types/database.ts` was edited by hand.
+  - The database rebuild test passed on a local stack: all migrations apply, 30 listings with 30 distinct codes, and the `public_id` privileges match the live project.
+- **Follow-ups:** none.
 
 ### 2026-12-31 — Spec 19 closed
 

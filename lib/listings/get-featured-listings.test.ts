@@ -21,6 +21,7 @@ jest.mock("@/lib/supabase/server", () => ({
 
 const listingRow = {
   id: 12,
+  public_id: "9f3a7c21b84e",
   brand: "Zara",
   price_cents: 1800,
   condition: "Like new",
@@ -52,6 +53,7 @@ describe("getFeaturedListings", () => {
     await expect(getFeaturedListings()).resolves.toEqual([
       {
         id: 12,
+        publicId: "9f3a7c21b84e",
         brand: "Zara",
         priceCents: 1800,
         condition: "Like new",

@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import { GridCard } from "@/components/listings/GridCard";
+import { getItemPath } from "@/lib/listings/item-path";
 import type { Listing } from "@/types/listing";
 
 type ProductGridProps = Readonly<{
@@ -21,6 +22,7 @@ export const ProductGrid = ({ listings }: ProductGridProps): ReactElement => {
       {listings.map((item) => (
         <li key={item.id}>
           <GridCard
+            href={getItemPath(item.publicId, item.title)}
             imageUrl={item.imageUrl}
             brand={item.brand}
             priceCents={item.priceCents}

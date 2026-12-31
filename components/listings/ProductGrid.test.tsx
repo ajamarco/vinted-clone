@@ -6,6 +6,7 @@ import type { Listing } from "@/types/listing";
 const listings: Listing[] = [
   {
     id: 1,
+    publicId: "000000000001",
     imageUrl: "/image001.webp",
     brand: "Zara",
     priceCents: 1800,
@@ -15,6 +16,7 @@ const listings: Listing[] = [
   },
   {
     id: 2,
+    publicId: "000000000002",
     imageUrl: "/image001.webp",
     brand: "Topshop",
     priceCents: 500,
@@ -25,6 +27,7 @@ const listings: Listing[] = [
   },
   {
     id: 3,
+    publicId: "000000000003",
     imageUrl: "/image001.webp",
     brand: "Nike",
     priceCents: 3500,
@@ -58,6 +61,14 @@ describe("ProductGrid", () => {
     expect(screen.getByText("Zara")).toBeInTheDocument();
     expect(screen.getByText("Topshop")).toBeInTheDocument();
     expect(screen.getByText("Nike")).toBeInTheDocument();
+  });
+
+  it("links each card to its item page", () => {
+    render(<ProductGrid listings={listings} />);
+
+    expect(
+      screen.getByRole("link", { name: /Floral Midi Dress/ }),
+    ).toHaveAttribute("href", "/items/000000000001-floral-midi-dress");
   });
 
   it("shows an empty state without rendering list items", () => {

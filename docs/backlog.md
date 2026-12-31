@@ -9,6 +9,14 @@ Small items that are not blockers and can be done later. They are not part of a 
 
 ## Items
 
+### Item pages for sold and other hidden listings
+
+- **What:** Spec 20 shows an item page only for an `active` listing from an `active` seller. Drafts, sold items and items from suspended or deleted sellers show "not found", even to their own seller. Decide later who else should see them, for example a seller opening their own sold item.
+- **Seller viewing their own item:** The read policies already let a signed-in seller read their own listings and images in any status, so this needs a change to the query and the page, not to the database.
+- **Everyone viewing sold items (as Vinted does):** This needs a change to the read policies.
+- **From:** `specs/20-item-page`, discussed with the user.
+- **Why deferred:** The placeholder page only needs public items for now.
+
 ### Legal erasure and Storage files for deleted accounts
 
 - **What:** Spec 16 keeps everything when an account is suspended or deleted (a `status` column hides the listings, nothing is removed). If the law (GDPR or similar) requires removing a deleted user's data, decide with the team what goes and what stays (sold listings may have to be kept for finance records), anonymise the profile name and email, and remove the user's files from the `listing-images` bucket through the Storage API from a server-side flow with a server-only secret key (never `NEXT_PUBLIC_`). Never remove `seed/image001.webp`: all 30 seed listings share it.

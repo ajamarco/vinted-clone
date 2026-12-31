@@ -12,6 +12,7 @@ const getFeaturedListingsMock = jest.mocked(getFeaturedListings);
 const listings: Listing[] = [
   {
     id: 1,
+    publicId: "9f3a7c21b84e",
     imageUrl: "/image001.webp",
     brand: "Zara",
     priceCents: 1800,

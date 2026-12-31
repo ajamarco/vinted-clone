@@ -84,6 +84,7 @@ export type Database = {
           id: number;
           is_featured: boolean;
           price_cents: number;
+          public_id: string;
           seller_id: string;
           size: string | null;
           status: string;
@@ -101,6 +102,7 @@ export type Database = {
           id?: never;
           is_featured?: boolean;
           price_cents: number;
+          public_id?: string;
           seller_id: string;
           size?: string | null;
           status?: string;
@@ -117,6 +119,7 @@ export type Database = {
           id?: never;
           is_featured?: boolean;
           price_cents?: number;
+          public_id?: string;
           seller_id?: string;
           size?: string | null;
           status?: string;

@@ -22,7 +22,7 @@ export const getFeaturedListings = async (): Promise<Listing[]> => {
     const { data, error } = await supabase
       .from("listings")
       .select(
-        "id, brand, price_cents, condition, title, size, badge, listing_images!inner(storage_path), profiles!inner(status)",
+        "id, public_id, brand, price_cents, condition, title, size, badge, listing_images!inner(storage_path), profiles!inner(status)",
       )
       .eq("status", "active")
       .eq("profiles.status", "active")
@@ -56,6 +56,7 @@ export const getFeaturedListings = async (): Promise<Listing[]> => {
       return [
         {
           id: row.id,
+          publicId: row.public_id,
           imageUrl: publicUrl,
           brand: row.brand,
           priceCents: row.price_cents,

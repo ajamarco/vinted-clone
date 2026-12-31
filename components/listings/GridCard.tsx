@@ -8,6 +8,7 @@ import { formatGbpPrice } from "@/lib/listings/format-gbp-price";
 import type { Condition, ListingBadge } from "@/types/listing";
 
 type GridCardProps = {
+  href: string;
   imageUrl: string;
   brand: string | null;
   priceCents: number;
@@ -23,6 +24,7 @@ const BADGE_LABELS: Record<ListingBadge, string> = {
 };
 
 export const GridCard = ({
+  href,
   imageUrl,
   brand,
   priceCents,
@@ -33,7 +35,7 @@ export const GridCard = ({
 }: GridCardProps): ReactElement => {
   return (
     <Link
-      href="#"
+      href={href}
       className="border-border bg-surface text-text shadow-card hover:text-text hover:shadow-hover relative flex h-full flex-col overflow-hidden rounded-lg border no-underline transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="relative aspect-4/5 w-full">

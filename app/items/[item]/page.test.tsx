@@ -1,0 +1,70 @@
+import { render, screen } from "@testing-library/react";
+import { notFound, permanentRedirect } from "next/navigation";
+
+import ItemPage, { generateMetadata } from "@/app/items/[item]/page";
+import { getListing } from "@/lib/listings/get-listing";
+
+jest.mock("next/navigation", () => ({
+  // The real functions throw, which stops the page from rendering.
+  notFound: jest.fn(() => {
+    throw new Error("not found");
+  }),
+  permanentRedirect: jest.fn(() => {
+    throw new Error("redirected");
+  }),
+}));
+jest.mock("@/lib/listings/get-listing", () => ({ getListing: jest.fn() }));
+
+const getListingMock = jest.mocked(getListing);
+const CODE = "9f3a7c21b84e";
+const PATH_SEGMENT = `${CODE}-floral-midi-dress`;
+
+const propsFor = (item: string): { params: Promise<{ item: string }> } => ({
+  params: Promise.resolve({ item }),
+});
+
+describe("ItemPage", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    getListingMock.mockResolvedValue({
+      publicId: CODE,
+      title: "Floral Midi Dress",
+    });
+  });
+
+  it("names the item in its heading and tab title", async () => {
+    render(await ItemPage(propsFor(PATH_SEGMENT)));
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Item page for item Floral Midi Dress",
+      }),
+    ).toBeInTheDocument();
+    await expect(generateMetadata(propsFor(PATH_SEGMENT))).resolves.toEqual({
+      title: "Floral Midi Dress — Wontid",
+    });
+    expect(permanentRedirect).not.toHaveBeenCalled();
+  });
+
+  it.each([CODE, `${CODE}-old-title`])(
+    "redirects %s to the correct address",
+    async (segment) => {
+      await expect(ItemPage(propsFor(segment))).rejects.toThrow("redirected");
+      expect(permanentRedirect).toHaveBeenCalledWith(`/items/${PATH_SEGMENT}`);
+    },
+  );
+
+  it("shows not found for an unknown item", async () => {
+    getListingMock.mockResolvedValue(null);
+
+    await expect(ItemPage(propsFor(PATH_SEGMENT))).rejects.toThrow("not found");
+    expect(notFound).toHaveBeenCalled();
+  });
+
+  it("rejects an invalid address without reading the database", async () => {
+    await expect(ItemPage(propsFor("1"))).rejects.toThrow("not found");
+    await expect(generateMetadata(propsFor("1"))).resolves.toEqual({});
+    expect(getListingMock).not.toHaveBeenCalled();
+  });
+});

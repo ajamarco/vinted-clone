@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { GridCard } from "@/components/listings/GridCard";
 
 const cardProps = {
+  href: "/items/9f3a7c21b84e-floral-midi-dress",
   imageUrl: "/image001.webp",
   brand: "Zara",
   priceCents: 1800,
@@ -17,7 +18,7 @@ describe("GridCard", () => {
 
     const link = screen.getByRole("link", { name: /Floral Midi Dress/ });
 
-    expect(link).toHaveAttribute("href", "#");
+    expect(link).toHaveAttribute("href", cardProps.href);
     expect(link).toHaveAccessibleName(/£18\.00/);
   });
 

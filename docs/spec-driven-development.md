@@ -15,7 +15,7 @@ This project is built one spec at a time. A spec describes a unit of work before
 2. Read every file in the spec's folder before writing code.
 3. Implement what the spec describes. Do not add work the spec does not ask for. If something outside the spec looks wrong, note it in the tracker under "Known gaps / next steps" instead of fixing it.
 4. If the spec is unclear, incomplete, or conflicts with the rules in `docs/`, ask the user before guessing. Do not edit a spec to match the code unless the user asks.
-5. When the spec is done, add an entry to `docs/project-progress.md` that names the spec folder.
+5. When the spec is done, add one entry to `docs/project-progress.md` that names the spec folder. A spec has only that one entry: none for writing it, and later changes update it.
 6. As the last step, once the spec is fully complete, move the spec's whole folder from `specs/` into `specs/completed/` (for example `specs/07-mobile-version` becomes `specs/completed/07-mobile-version`). Keep the folder name and its contents unchanged. Only do this when the spec is truly done: if work is left or the user has not accepted it, leave the folder in `specs/`.
 
 ## Rules
