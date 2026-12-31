@@ -24,6 +24,27 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-31 — Pounds, phone-width checks and proxy matcher implemented
+
+- **Spec:** `specs/19-pounds-and-small-fixes` (still in `specs/`, awaiting the user's acceptance)
+- **Summary:** Prices show in pounds. The sign-in Password error balloon no longer covers "Forgot password?" on phones. The `proxy.ts` matcher dots are escaped.
+- **Key files:** `lib/listings/format-gbp-price.ts` (+ test, renamed from `format-eur-price`), `components/listings/GridCard.tsx`, `components/auth/FieldErrorPopover.tsx`, `PasswordInput.tsx`, `SignInForm.tsx`, `proxy.ts`, `proxy.test.ts`
+- **Decisions / notes:**
+  - `hasLabelLink` on `PasswordInput` moves the balloon to the left below 768px, where it covers the "Password" label instead of the link.
+  - Phone-width results (360, 390, 430px in Edge with a phone viewport): `/sign-in` and `/sign-up` have no sideways scroll or clipped balloon text; the balloon over the link was the only failure; the signed-in header is one row with a 44px "Sign out". At 640px (200% zoom) the same balloon failed and is fixed. Design differences already chosen earlier (site header and footer, logo icon, no 6-digit code text) were left.
+  - The installed Next.js 16.2.4 names the test helper `unstable_doesMiddlewareMatch`, not `unstable_doesProxyMatch` as its docs and the spec say.
+  - A temporary account (`spec19-check-…@example.com`) was created for the header check and deleted.
+  - A Playwright viewport with `isMobile` renders true phone widths, so the earlier "headless Edge minimum width" limit no longer applies.
+- **Follow-ups:** The user accepts the spec, then it moves to `specs/completed/`.
+
+### 2026-12-31 — Spec 19 written (pounds and two small fixes)
+
+- **Spec:** `specs/19-pounds-and-small-fixes`
+- **Summary:** Wrote the spec for showing prices in pounds, checking `/sign-in`, `/sign-up` and the signed-in header at phone widths, and fixing the dots in the `proxy.ts` matcher. Nothing is implemented yet.
+- **Key files:** `specs/19-pounds-and-small-fixes/specs.md`
+- **Decisions / notes:** Prices keep their numbers (no exchange rate), and `price_cents` / `priceCents` keep their names. The user wants the price formatter safety item done with the listing form, not now. The matcher bug makes the proxy skip more paths than intended (for example `/topng`), not fewer.
+- **Follow-ups:** The user reviews the spec, then it is implemented.
+
 ### 2026-12-30 — Spec 18 closed
 
 - **Spec:** `specs/completed/18-add-listing-page`
@@ -568,7 +589,6 @@ A running log of completed work on this project. Agents read this at the start o
 - **Spec 15 (done), listing sellers; spec 16 (implemented, awaiting acceptance), profile status:** the demo sellers exist, every listing has a seller, `seller_id` is required, and a profile `status` hides listings from suspended or deleted sellers without deleting anything. Items (4) and (5) below were answered that way (no cascade, no deletes). Still open: a flow that sets the status and blocks sign-in, and legal erasure (see `docs/backlog.md`). Original plan: (1) create 3 to 5 demo sellers (Auth users through the Admin API with the `service_role` key kept off the repo and with no usable password, then their `profiles` rows); (2) assign the 30 listings to them; (3) make `listings.seller_id` `not null` and change its foreign key to `on delete cascade`, so deleting a user removes their profile, listings and images; (4) decide what a ban does (banning only sets `banned_until` on `auth.users` and hides nothing, so options are a profile flag or moving the listings out of `active`); (5) decide how Storage files are removed when an account is deleted, since the cascade only removes rows; (6) create each user's profile automatically at sign-up (database trigger) or add a profile-setup step, because the 5 existing Auth users have no profile and cannot create listings. Use a new migration and do not edit the two applied ones.
 - Sold listings are removed by the cascade above. Revisit if order or offer history is added.
 - Sign-in, sign-up and sign-out are implemented (spec 10, awaiting the live check). Still to do, each as its own spec: email-code confirmation and its Verify screens, "Forgot password?", route protection, and redirecting signed-in users away from `/sign-in` and `/sign-up`.
-- `proxy.ts` matcher: the regex is written in a normal string with `\.`, which JavaScript turns into `.`, so it matches slightly more than intended. It still works. Fix it outside spec 10.
 - The temporary `spec13-storage-uploader` Auth row is soft-deleted/banned and its one-time Storage policy is set to deny; hard-delete/drop both from the Supabase dashboard when cleanup confirmation is available.
 - `.claude/skills/` symlinks use absolute paths from this machine. Decide whether to commit them or regenerate them with `npx skills add supabase/agent-skills`.
 - `npm install` reports 35 dependency audit findings; dependency remediation is outside `01-rules-compliance`.

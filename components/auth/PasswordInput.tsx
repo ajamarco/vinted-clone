@@ -16,6 +16,7 @@ type PasswordInputProps = {
   placeholder: string;
   error?: string;
   errorToken?: object;
+  hasLabelLink?: boolean;
   "aria-describedby"?: string;
 };
 
@@ -26,6 +27,7 @@ export const PasswordInput = ({
   placeholder,
   error,
   errorToken,
+  hasLabelLink,
   "aria-describedby": ariaDescribedBy,
 }: PasswordInputProps): ReactElement => {
   const [isVisible, setIsVisible] = useState(false);
@@ -65,6 +67,7 @@ export const PasswordInput = ({
           id={errorId}
           message={error}
           isVisible={isErrorVisible}
+          hasLabelLink={hasLabelLink}
         />
       ) : null}
     </div>

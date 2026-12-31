@@ -18,7 +18,7 @@ describe("GridCard", () => {
     const link = screen.getByRole("link", { name: /Floral Midi Dress/ });
 
     expect(link).toHaveAttribute("href", "#");
-    expect(link).toHaveAccessibleName(/€18\.00/);
+    expect(link).toHaveAccessibleName(/£18\.00/);
   });
 
   it("shows the brand, title, price, size and condition", () => {
@@ -26,7 +26,7 @@ describe("GridCard", () => {
 
     expect(screen.getByText("Zara")).toBeInTheDocument();
     expect(screen.getByText("Floral Midi Dress")).toBeInTheDocument();
-    expect(screen.getByText("€18.00")).toBeInTheDocument();
+    expect(screen.getByText("£18.00")).toBeInTheDocument();
     expect(screen.getByText("UK 12")).toBeInTheDocument();
     expect(screen.getByText("Like new")).toBeInTheDocument();
   });

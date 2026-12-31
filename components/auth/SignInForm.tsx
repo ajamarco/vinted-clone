@@ -53,6 +53,7 @@ export const SignInForm = ({ next }: SignInFormProps): ReactElement => {
           placeholder="Your password"
           error={state?.errors?.password?.[0]}
           errorToken={state}
+          hasLabelLink
         />
       </div>
       <Button type="submit" disabled={isPending} className="mt-2 w-full">

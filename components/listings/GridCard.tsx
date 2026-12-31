@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Tag } from "@/components/ui/Tag";
-import { formatEurPrice } from "@/lib/listings/format-eur-price";
+import { formatGbpPrice } from "@/lib/listings/format-gbp-price";
 import type { Condition, ListingBadge } from "@/types/listing";
 
 type GridCardProps = {
@@ -66,7 +66,7 @@ export const GridCard = ({
           {title}
         </span>
         <div className="mt-1.5 flex items-baseline justify-between md:mt-2">
-          <span className="font-semibold">{formatEurPrice(priceCents)}</span>
+          <span className="font-semibold">{formatGbpPrice(priceCents)}</span>
           {size !== null && (
             <span className="text-text-muted text-[13px] md:text-sm">
               {size}
