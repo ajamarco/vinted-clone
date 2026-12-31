@@ -26,6 +26,18 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-31 — Listing tags
+
+- **Spec:** `specs/completed/21-listing-tags` (accepted by the user)
+- **Summary:** `listings.tags` holds up to 5 free-text tags of up to 15 characters. The 30 sample listings have tags. Sellers can no longer set or change `is_featured` or `badge`. No page shows or edits tags yet.
+- **Key files:** `supabase/migrations/20261231192134_add_listing_tags.sql`, `types/database.ts`, `docs/nextjs-stack-rules.md`
+- **Decisions / notes:**
+  - The tag rules live in `public.is_valid_listing_tags`, used by `listings_tags_check`. Changing a limit needs a new migration, and existing rows are not rechecked when only the function changes.
+  - Verified live as a signed-in seller, rolled back: allowed values were accepted, each bad value in the spec was refused, and writes to `is_featured` and `badge` were denied. The security advisor shows only the old leaked-password warning.
+  - The database rebuild test passed, with the same tags and grants as live. Typecheck, lint, 207 tests and build pass; `format:check` only warns about `.mcp.json`. `types/database.ts` was edited by hand.
+  - Discussed, not built: a daily cap on new listings per user, to go with the add-listing work. Sellers can still set `created_at` themselves.
+- **Follow-ups:** none.
+
 ### 2026-12-31 — Item page
 
 - **Spec:** `specs/completed/20-item-page` (accepted by the user)

@@ -88,6 +88,7 @@ export type Database = {
           seller_id: string;
           size: string | null;
           status: string;
+          tags: string[];
           title: string;
           updated_at: string;
         };
@@ -106,6 +107,7 @@ export type Database = {
           seller_id: string;
           size?: string | null;
           status?: string;
+          tags?: string[];
           title: string;
           updated_at?: string;
         };
@@ -123,6 +125,7 @@ export type Database = {
           seller_id?: string;
           size?: string | null;
           status?: string;
+          tags?: string[];
           title?: string;
           updated_at?: string;
         };
@@ -176,7 +179,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      is_valid_listing_tags: { Args: { tags: string[] }; Returns: boolean };
     };
     Enums: {
       [_ in never]: never;
