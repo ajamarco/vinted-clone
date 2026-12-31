@@ -24,6 +24,14 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2026-12-31 — Spec 19 closed
+
+- **Spec:** `specs/completed/19-pounds-and-small-fixes`
+- **Summary:** The user accepted the spec, so the folder moved from `specs/` to `specs/completed/`, unchanged. Earlier entries that say it is still in `specs/` are out of date as of this entry.
+- **Key files:** `specs/completed/19-pounds-and-small-fixes/specs.md`
+- **Decisions / notes:** Nothing changed in the code.
+- **Follow-ups:** none.
+
 ### 2026-12-31 — Pounds, phone-width checks and proxy matcher implemented
 
 - **Spec:** `specs/19-pounds-and-small-fixes` (still in `specs/`, awaiting the user's acceptance)
