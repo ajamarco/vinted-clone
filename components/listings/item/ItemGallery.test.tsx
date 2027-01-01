@@ -2,6 +2,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 import { ItemGallery } from "@/components/listings/item/ItemGallery";
 
+// The phone row has its own tests. Without CSS, it would double every photo here.
+jest.mock("@/components/listings/item/ItemPhotoSlides", () => ({
+  ItemPhotoSlides: ({ slides }: { slides: { alt: string }[] }) => (
+    <p>{slides.length} photos to swipe</p>
+  ),
+}));
+
 const TITLE = "Floral Midi Dress";
 const PHOTOS = [1, 2, 3, 4, 5].map((number) => ({
   url: `/photo${number}.webp`,
@@ -28,6 +35,7 @@ describe("ItemGallery", () => {
       screen.getByRole("img", { name: "Dress from the front" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByText(/photos to swipe/)).not.toBeInTheDocument();
     expect(screen.queryByText("New")).not.toBeInTheDocument();
     expect(screen.queryByText("Sale")).not.toBeInTheDocument();
   });
@@ -49,6 +57,7 @@ describe("ItemGallery", () => {
 
     expect(largePhoto(1)).toBeInTheDocument();
     expect(screen.getAllByRole("button")).toHaveLength(4);
+    expect(screen.getByText("5 photos to swipe")).toBeInTheDocument();
   });
 
   it("swaps a thumbnail with the large photo, and back again", () => {

@@ -32,9 +32,13 @@ export const ItemSpecs = ({
 
   return (
     <div className="min-w-0 grow basis-95">
-      <h2 className="mb-4 text-2xl font-bold">Item details</h2>
+      {/* The mobile design's 22px heading and 15px text have no standard
+          Tailwind sizes. */}
+      <h2 className="mb-3 text-[22px] font-bold md:mb-4 md:text-2xl">
+        Item details
+      </h2>
       {/* The design's 1 to 1.4 column split has no standard Tailwind step. */}
-      <dl className="border-border grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] border-t">
+      <dl className="border-border grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] border-t max-md:text-[15px]">
         {rows.map((row) => (
           <Fragment key={row.label}>
             <dt className="border-border text-text-muted border-b py-3">

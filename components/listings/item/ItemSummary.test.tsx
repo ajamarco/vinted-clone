@@ -14,6 +14,7 @@ const renderSummary = (
       size="UK 10"
       condition="Good"
       tags={["floral", "summer"]}
+      badge={null}
       {...props}
     />,
   );
@@ -33,6 +34,12 @@ describe("ItemSummary", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Zara")).toBeInTheDocument();
     expect(screen.getByText("£18.00")).toBeInTheDocument();
+  });
+
+  it("shows the badge, for phones", () => {
+    renderSummary({ badge: "sale" });
+
+    expect(screen.getByText("Sale")).toBeInTheDocument();
   });
 
   it("shows chips for the size, condition and tags, in that order", () => {

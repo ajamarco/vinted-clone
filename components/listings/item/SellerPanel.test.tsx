@@ -8,8 +8,12 @@ describe("SellerPanel", () => {
 
     expect(screen.getByText("Member 5c78f2")).toBeInTheDocument();
     expect(screen.getByText("No reviews yet")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "View profile" }),
-    ).toBeInTheDocument();
+    // Without CSS, both the phone and the desktop wording are in the link.
+    expect(screen.getByRole("link")).toContainElement(
+      screen.getByText("Profile"),
+    );
+    expect(screen.getByRole("link")).toContainElement(
+      screen.getByText("View profile"),
+    );
   });
 });

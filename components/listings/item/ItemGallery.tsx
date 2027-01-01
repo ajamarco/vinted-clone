@@ -4,8 +4,11 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import Image from "next/image";
 
+import { ItemPhotoSlides } from "@/components/listings/item/ItemPhotoSlides";
 import { Badge } from "@/components/ui/badge";
 import { BADGE_LABELS } from "@/lib/listings/listing-badge";
+import { MAIN_PHOTO_SIZES } from "@/lib/listings/listing-images";
+import { cn } from "@/lib/utils";
 import type { ListingBadge, ListingPhoto } from "@/types/listing";
 
 type ItemGalleryProps = {
@@ -24,6 +27,8 @@ export const ItemGallery = ({
   const [order, setOrder] = useState(() => photos.map((_, index) => index));
   const [mainIndex = 0, ...thumbnailIndexes] = order;
   const mainPhoto = photos[mainIndex];
+  // With more than one photo, phones swipe through them instead.
+  const hasSlides = photos.length > 1;
 
   const getAlt = (photo: ListingPhoto, index: number): string =>
     photo.alt ||
@@ -45,7 +50,20 @@ export const ItemGallery = ({
 
   return (
     <div className="flex min-w-0 grow basis-115 flex-col gap-3">
-      <div className="border-border bg-surface shadow-card relative aspect-4/5 overflow-hidden rounded-lg border">
+      {hasSlides && (
+        <ItemPhotoSlides
+          slides={photos.map((photo, index) => ({
+            url: photo.url,
+            alt: getAlt(photo, index),
+          }))}
+        />
+      )}
+      <div
+        className={cn(
+          "border-border bg-surface shadow-card relative aspect-4/5 overflow-hidden rounded-lg border",
+          hasSlides && "max-md:hidden",
+        )}
+      >
         {mainPhoto === undefined ? (
           <p className="text-text-muted flex h-full items-center justify-center">
             No photo
@@ -55,14 +73,18 @@ export const ItemGallery = ({
             src={mainPhoto.url}
             alt={getAlt(mainPhoto, mainIndex)}
             fill
-            sizes="(max-width: 960px) 100vw, 600px"
+            sizes={MAIN_PHOTO_SIZES}
             loading="eager"
             fetchPriority="high"
             className="object-cover"
           />
         )}
         {badge !== null && (
-          <Badge variant={badge} className="absolute top-3 left-3">
+          // Phones show the badge beside the brand instead.
+          <Badge
+            variant={badge}
+            className="absolute top-3 left-3 max-md:hidden"
+          >
             {BADGE_LABELS[badge]}
           </Badge>
         )}
@@ -72,7 +94,7 @@ export const ItemGallery = ({
         <div
           role="group"
           aria-label="Choose a photo"
-          className="grid grid-cols-4 gap-3"
+          className="grid grid-cols-4 gap-3 max-md:hidden"
         >
           {thumbnailIndexes.map((index, thumbnail) => {
             const photo = photos[index];

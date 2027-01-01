@@ -14,6 +14,22 @@ jest.mock("next/navigation", () => ({
   }),
 }));
 jest.mock("@/lib/listings/get-listing", () => ({ getListing: jest.fn() }));
+jest.mock("@/lib/listings/get-seller-listings", () => ({
+  getSellerListings: jest.fn(() =>
+    Promise.resolve([
+      {
+        id: 2,
+        publicId: "0a1b2c3d4e5f",
+        imageUrl: "/image001.webp",
+        brand: "Nike",
+        priceCents: 900,
+        condition: "Good",
+        title: "Running Shorts",
+        size: "S",
+      },
+    ]),
+  ),
+}));
 
 const getListingMock = jest.mocked(getListing);
 const CODE = "9f3a7c21b84e";
@@ -37,6 +53,7 @@ describe("ItemPage", () => {
       category: "Women",
       condition: "Good",
       tags: ["floral"],
+      sellerId: "seller-1",
       sellerName: "Member 5c78f2",
       description: "Worn twice.",
       photos: [{ url: "/image001.webp", alt: null }],
@@ -58,6 +75,12 @@ describe("ItemPage", () => {
     expect(screen.getByText("£18.00")).toBeInTheDocument();
     expect(screen.getByText("Member 5c78f2")).toBeInTheDocument();
     expect(screen.getByText("Worn twice.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Breadcrumb" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "More from Member 5c78f2" }),
+    ).toBeInTheDocument();
     await expect(generateMetadata(propsFor(PATH_SEGMENT))).resolves.toEqual({
       title: "Floral Midi Dress — Wontid",
     });

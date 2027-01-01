@@ -26,6 +26,42 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2027-01-01 — Item page on phones
+
+- **Spec:** `specs/completed/30-item-page-mobile` (accepted by the user)
+- **Summary:** Below 768px the item page matches the mobile design: a back link, swipeable photos with dots, the badge beside the brand and tighter sizes. Desktop is unchanged. This supersedes spec 28's trail on narrow screens.
+- **Key files:** `components/listings/item/ItemPhotoSlides.tsx`, `ItemBackLink.tsx`, `ItemGallery.tsx`, `ItemSummary.tsx`, `SellerPanel.tsx`, `app/items/[item]/page.tsx`
+- **Decisions / notes:**
+  - Both layouts are in the page and CSS shows one, so jsdom sees both. `ItemGallery.test.tsx` mocks the phone row for that reason.
+  - With several photos, the first slide and the large photo share `MAIN_PHOTO_SIZES`, so the browser downloads it once. With one photo or none there is no row.
+  - The back link reads "Subcategory" and goes to `#`, like the breadcrumb placeholder.
+  - The "More from" heading is also 22px on phones, as in the design, though the spec names only the other two.
+  - Typecheck, lint, 238 tests and build pass; `format:check` only warns about `.mcp.json`. Checked in Edge against the production build at 390px and 1280px: dots follow the arrow key and scrolling, no image requested twice, no sideways scroll, no console errors. Touch swiping was not tried on a real phone.
+- **Follow-ups:** The save button and buy bar come with the item page buttons (`docs/backlog.md`).
+
+### 2027-01-01 — More from the seller
+
+- **Spec:** `specs/completed/29-item-seller-listings` (accepted by the user)
+- **Summary:** The item page ends with "More from {seller}": up to four of the seller's newest other listings, with a "View all" link. The section is left out when there are none.
+- **Key files:** `components/listings/item/SellerListings.tsx`, `lib/listings/get-seller-listings.ts`, `to-listing.ts`, `get-featured-listings.ts`, `get-listing.ts`, `app/items/[item]/page.tsx`
+- **Decisions / notes:**
+  - The user may later change this section to show similar items instead.
+  - Newest first, then highest id. The sample listings share one date, so the id decides their order.
+  - Card queries share `LISTING_CARD_COLUMNS` and `toListings`. The cards are the home page's, unchanged.
+  - "View all" is `#` until there is a seller profile page.
+  - Typecheck, lint, 234 tests and build pass; `format:check` only warns about `.mcp.json`. Checked in Edge against the production build at 1280px and 390px: four cards, the first opens its item, no sideways scroll, no console errors.
+- **Follow-ups:** none.
+
+### 2027-01-01 — Item page breadcrumbs
+
+- **Spec:** `specs/completed/28-item-breadcrumbs` (accepted by the user)
+- **Summary:** The item page shows "Home / Category / Subcategory / title" above the photo and summary.
+- **Key files:** `components/listings/item/ItemBreadcrumbs.tsx`, `app/items/[item]/page.tsx`
+- **Decisions / notes:**
+  - "Category" and "Subcategory" are fixed placeholder words with `#` links, because the category structure is not decided. The stored category is not used in the trail.
+  - Typecheck, lint, 229 tests and build pass; `format:check` only warns about `.mcp.json`. Checked in Edge against the production build at 1280px and 390px: no sideways scroll, no console errors.
+- **Follow-ups:** Use real categories in the trail once their structure is decided.
+
 ### 2027-01-01 — Material, parcel size, and mandatory brand and size
 
 - **Spec:** `specs/completed/27-listing-fields` (accepted by the user)

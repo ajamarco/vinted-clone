@@ -24,6 +24,7 @@ jest.mock("@/lib/supabase/server", () => ({
 const CODE = "9f3a7c21b84e";
 const ROW = {
   public_id: CODE,
+  seller_id: "seller-1",
   title: "Floral Midi Dress",
   brand: "Zara",
   price_cents: 1800,
@@ -65,6 +66,7 @@ describe("getListing", () => {
       category: "Women",
       condition: "Very good",
       tags: ["floral", "summer"],
+      sellerId: "seller-1",
       sellerName: "Member 5c78f2",
       description: "Worn twice.",
       photos: [
