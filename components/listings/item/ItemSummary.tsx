@@ -37,7 +37,7 @@ export const ItemSummary = ({
   ];
 
   return (
-    <div className="flex min-w-0 grow basis-95 flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div>
         {/* The design's 0.04em letter spacing has no standard Tailwind step. */}
         <p className="text-text-muted text-sm font-semibold tracking-[0.04em] uppercase">

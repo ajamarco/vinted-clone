@@ -35,6 +35,8 @@ describe("ItemPage", () => {
       size: "UK 10",
       condition: "Good",
       tags: ["floral"],
+      sellerName: "Member 5c78f2",
+      description: "Worn twice.",
       photos: [{ url: "/image001.webp", alt: null }],
     });
   });
@@ -52,6 +54,8 @@ describe("ItemPage", () => {
       screen.getByRole("img", { name: "Floral Midi Dress" }),
     ).toBeInTheDocument();
     expect(screen.getByText("£18.00")).toBeInTheDocument();
+    expect(screen.getByText("Member 5c78f2")).toBeInTheDocument();
+    expect(screen.getByText("Worn twice.")).toBeInTheDocument();
     await expect(generateMetadata(propsFor(PATH_SEGMENT))).resolves.toEqual({
       title: "Floral Midi Dress — Wontid",
     });

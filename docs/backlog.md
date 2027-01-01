@@ -9,6 +9,12 @@ Small items that are not blockers and can be done later. They are not part of a 
 
 ## Items
 
+### Item page buttons, postage and returns
+
+- **What:** Add "Buy now", save, "Make an offer" and the postage, buyer protection and returns box to the item page. Use the design's wording, or example wording agreed with the user when writing the spec. The user then agrees the final wording with the team, and a later spec changes it.
+- **From:** The user, while planning spec 26.
+- **Why deferred:** The user wants these built last.
+
 ### Item pages for sold and other hidden listings
 
 - **What:** Spec 20 shows an item page only for an `active` listing from an `active` seller. Drafts, sold items and items from suspended or deleted sellers show "not found", even to their own seller. Decide later who else should see them, for example a seller opening their own sold item.

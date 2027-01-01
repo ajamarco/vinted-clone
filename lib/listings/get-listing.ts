@@ -15,6 +15,8 @@ type PublicListing = {
   size: string | null;
   condition: Condition | null;
   tags: string[];
+  sellerName: string;
+  description: string;
   // In position order, so the first is the main photo.
   photos: ListingPhoto[];
 };
@@ -28,7 +30,7 @@ export const getListing = cache(
     const { data, error } = await supabase
       .from("listings")
       .select(
-        "public_id, title, brand, price_cents, badge, size, condition, tags, listing_images(storage_path, alt_text), profiles!inner(status)",
+        "public_id, title, brand, price_cents, badge, size, condition, tags, description, listing_images(storage_path, alt_text), profiles!inner(status, display_name)",
       )
       .eq("public_id", publicId)
       .eq("status", "active")
@@ -54,6 +56,8 @@ export const getListing = cache(
       size: data.size,
       condition: isCondition(data.condition) ? data.condition : null,
       tags: data.tags,
+      sellerName: data.profiles.display_name,
+      description: data.description,
       photos: data.listing_images.map((image) => ({
         url: supabase.storage
           .from(LISTING_IMAGES_BUCKET)

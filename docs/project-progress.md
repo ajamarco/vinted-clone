@@ -26,6 +26,29 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2027-01-01 — Item description and details
+
+- **Spec:** `specs/completed/26-item-description-and-details` (accepted by the user)
+- **Summary:** Below the photo and summary, the item page shows the seller's description and a table with brand, size and condition.
+- **Key files:** `components/listings/item/ItemDescription.tsx`, `ItemSpecs.tsx`, `lib/listings/get-listing.ts`, `app/items/[item]/page.tsx`
+- **Decisions / notes:**
+  - Only stored fields are shown; the design's colour, material and measurements are left out. The user wants to discuss the fields every listing has in the next spec.
+  - The buttons, postage and returns are in `docs/backlog.md`, to be built last.
+  - The sample descriptions are only examples; the user does not want them rewritten.
+  - Typecheck, lint, 228 tests and build pass; `format:check` only warns about `.mcp.json`. Checked in Edge against the production build at 1280px and 390px: no sideways scroll, no console errors.
+- **Follow-ups:** Next: discuss the fields every listing has.
+
+### 2027-01-01 — Seller panel on the item page
+
+- **Spec:** `specs/completed/25-item-seller-panel` (accepted by the user)
+- **Summary:** The item page shows the seller's name, "No reviews yet" and a "View profile" link below the chips.
+- **Key files:** `components/listings/item/SellerPanel.tsx`, `components/ui/icons/UserIcon.tsx`, `lib/listings/get-listing.ts`, `app/items/[item]/page.tsx`
+- **Decisions / notes:**
+  - The user chose "No reviews yet" over made-up ratings, and a `#` link until there is a profile page.
+  - The right column is now a wrapper in the page, holding `ItemSummary` and `SellerPanel`. Later sections of that column (actions above the panel, perks below it) go in the same wrapper.
+  - Typecheck, lint, 224 tests and build pass; `format:check` only warns about `.mcp.json`. Checked in Edge against the production build at 1280px and 390px: no sideways scroll, no console errors.
+- **Follow-ups:** Reviews and a seller profile page are later work.
+
 ### 2027-01-01 — Size, condition and tag chips on the item page
 
 - **Spec:** `specs/completed/24-item-chips` (accepted by the user)

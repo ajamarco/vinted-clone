@@ -31,6 +31,8 @@ const ROW = {
   size: "UK 10",
   condition: "Very good",
   tags: ["floral", "summer"],
+  description: "Worn twice.",
+  profiles: { status: "active", display_name: "Member 5c78f2" },
   listing_images: [
     { storage_path: "seed/image001.webp", alt_text: "Dress" },
     { storage_path: "seller/code/img01.webp", alt_text: null },
@@ -59,6 +61,8 @@ describe("getListing", () => {
       size: "UK 10",
       condition: "Very good",
       tags: ["floral", "summer"],
+      sellerName: "Member 5c78f2",
+      description: "Worn twice.",
       photos: [
         { url: "https://example.test/seed/image001.webp", alt: "Dress" },
         { url: "https://example.test/seller/code/img01.webp", alt: null },
@@ -69,7 +73,7 @@ describe("getListing", () => {
     });
     expect(fromMock).toHaveBeenCalledWith("listings");
     expect(selectMock).toHaveBeenCalledWith(
-      expect.stringContaining("profiles!inner(status)"),
+      expect.stringContaining("profiles!inner(status, display_name)"),
     );
     expect(queryBuilder.eq).toHaveBeenCalledWith("public_id", CODE);
     expect(queryBuilder.eq).toHaveBeenCalledWith("status", "active");

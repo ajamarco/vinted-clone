@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactElement } from "react";
 
+import { ItemDescription } from "@/components/listings/item/ItemDescription";
 import { ItemGallery } from "@/components/listings/item/ItemGallery";
+import { ItemSpecs } from "@/components/listings/item/ItemSpecs";
 import { ItemSummary } from "@/components/listings/item/ItemSummary";
+import { SellerPanel } from "@/components/listings/item/SellerPanel";
 import { getListing } from "@/lib/listings/get-listing";
 import { getItemPath, getPublicIdFromSegment } from "@/lib/listings/item-path";
 
@@ -50,14 +53,30 @@ const ItemPage = async ({ params }: ItemPageProps): Promise<ReactElement> => {
           photos={listing.photos}
           badge={listing.badge}
         />
-        <ItemSummary
-          title={listing.title}
-          brand={listing.brand}
-          priceCents={listing.priceCents}
-          size={listing.size}
-          condition={listing.condition}
-          tags={listing.tags}
-        />
+        <div className="flex min-w-0 grow basis-95 flex-col gap-6">
+          <ItemSummary
+            title={listing.title}
+            brand={listing.brand}
+            priceCents={listing.priceCents}
+            size={listing.size}
+            condition={listing.condition}
+            tags={listing.tags}
+          />
+          <SellerPanel name={listing.sellerName} />
+        </div>
+      </div>
+      <div className="mx-auto w-full max-w-300 px-6 md:px-8">
+        <section
+          aria-label="Item information"
+          className="border-border flex flex-wrap gap-x-12 gap-y-8 border-t py-12"
+        >
+          <ItemDescription description={listing.description} />
+          <ItemSpecs
+            brand={listing.brand}
+            size={listing.size}
+            condition={listing.condition}
+          />
+        </section>
       </div>
     </main>
   );
