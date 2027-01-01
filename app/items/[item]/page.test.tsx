@@ -32,6 +32,9 @@ describe("ItemPage", () => {
       brand: "Zara",
       priceCents: 1800,
       badge: null,
+      size: "UK 10",
+      condition: "Good",
+      tags: ["floral"],
       photos: [{ url: "/image001.webp", alt: null }],
     });
   });

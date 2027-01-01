@@ -26,6 +26,17 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2027-01-01 — Size, condition and tag chips on the item page
+
+- **Spec:** `specs/completed/24-item-chips` (accepted by the user)
+- **Summary:** The item page shows chips under the price: the size, the condition and one per tag.
+- **Key files:** `components/listings/item/ItemSummary.tsx`, `lib/listings/get-listing.ts`, `listing-condition.ts`, `app/items/[item]/page.tsx`
+- **Decisions / notes:**
+  - The user chose the size as stored (no "Size" in front) and "condition" after each condition except "New with tags". The home page cards still show the bare condition.
+  - `isCondition` moved from `get-featured-listings.ts` to `listing-condition.ts`, which also holds the item page labels.
+  - Typecheck, lint, 223 tests and build pass; `format:check` only warns about `.mcp.json`. Checked in Edge against the production build at 1280px and 390px (Vintage OneStep Camera): seven chips, no sideways scroll, no console errors.
+- **Follow-ups:** none.
+
 ### 2027-01-01 — Item thumbnails and a limit of 5 photos
 
 - **Spec:** `specs/completed/23-item-thumbnails` (accepted by the user)

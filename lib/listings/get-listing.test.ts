@@ -28,6 +28,9 @@ const ROW = {
   brand: "Zara",
   price_cents: 1800,
   badge: "sale",
+  size: "UK 10",
+  condition: "Very good",
+  tags: ["floral", "summer"],
   listing_images: [
     { storage_path: "seed/image001.webp", alt_text: "Dress" },
     { storage_path: "seller/code/img01.webp", alt_text: null },
@@ -53,6 +56,9 @@ describe("getListing", () => {
       brand: "Zara",
       priceCents: 1800,
       badge: "sale",
+      size: "UK 10",
+      condition: "Very good",
+      tags: ["floral", "summer"],
       photos: [
         { url: "https://example.test/seed/image001.webp", alt: "Dress" },
         { url: "https://example.test/seller/code/img01.webp", alt: null },
@@ -79,6 +85,18 @@ describe("getListing", () => {
     await expect(getListing(CODE)).resolves.toMatchObject({
       badge: null,
       photos: [],
+    });
+  });
+
+  it("returns a listing with no size and no tags", async () => {
+    maybeSingleMock.mockResolvedValue({
+      data: { ...ROW, size: null, tags: [] },
+      error: null,
+    });
+
+    await expect(getListing(CODE)).resolves.toMatchObject({
+      size: null,
+      tags: [],
     });
   });
 

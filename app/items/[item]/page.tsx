@@ -54,6 +54,9 @@ const ItemPage = async ({ params }: ItemPageProps): Promise<ReactElement> => {
           title={listing.title}
           brand={listing.brand}
           priceCents={listing.priceCents}
+          size={listing.size}
+          condition={listing.condition}
+          tags={listing.tags}
         />
       </div>
     </main>

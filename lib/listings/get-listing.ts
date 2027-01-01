@@ -1,9 +1,10 @@
 import { cache } from "react";
 
 import { isListingBadge } from "@/lib/listings/listing-badge";
+import { isCondition } from "@/lib/listings/listing-condition";
 import { LISTING_IMAGES_BUCKET } from "@/lib/listings/listing-images";
 import { createClient } from "@/lib/supabase/server";
-import type { ListingBadge, ListingPhoto } from "@/types/listing";
+import type { Condition, ListingBadge, ListingPhoto } from "@/types/listing";
 
 type PublicListing = {
   publicId: string;
@@ -11,6 +12,9 @@ type PublicListing = {
   brand: string | null;
   priceCents: number;
   badge: ListingBadge | null;
+  size: string | null;
+  condition: Condition | null;
+  tags: string[];
   // In position order, so the first is the main photo.
   photos: ListingPhoto[];
 };
@@ -24,7 +28,7 @@ export const getListing = cache(
     const { data, error } = await supabase
       .from("listings")
       .select(
-        "public_id, title, brand, price_cents, badge, listing_images(storage_path, alt_text), profiles!inner(status)",
+        "public_id, title, brand, price_cents, badge, size, condition, tags, listing_images(storage_path, alt_text), profiles!inner(status)",
       )
       .eq("public_id", publicId)
       .eq("status", "active")
@@ -47,6 +51,9 @@ export const getListing = cache(
       priceCents: data.price_cents,
       badge:
         data.badge !== null && isListingBadge(data.badge) ? data.badge : null,
+      size: data.size,
+      condition: isCondition(data.condition) ? data.condition : null,
+      tags: data.tags,
       photos: data.listing_images.map((image) => ({
         url: supabase.storage
           .from(LISTING_IMAGES_BUCKET)
