@@ -5,6 +5,7 @@ import type { ReactElement } from "react";
 import Image from "next/image";
 
 import { ItemPhotoSlides } from "@/components/listings/item/ItemPhotoSlides";
+import { SaveButton } from "@/components/listings/item/SaveButton";
 import { Badge } from "@/components/ui/badge";
 import { BADGE_LABELS } from "@/lib/listings/listing-badge";
 import { MAIN_PHOTO_SIZES } from "@/lib/listings/listing-images";
@@ -49,7 +50,9 @@ export const ItemGallery = ({
   };
 
   return (
-    <div className="flex min-w-0 grow basis-115 flex-col gap-3">
+    <div className="relative flex min-w-0 grow basis-115 flex-col gap-3">
+      {/* Over the photos on phones; on desktop it is with the other buttons. */}
+      <SaveButton className="border-border bg-surface shadow-card absolute top-3 right-3 z-1 h-11 rounded-full border md:hidden" />
       {hasSlides && (
         <ItemPhotoSlides
           slides={photos.map((photo, index) => ({

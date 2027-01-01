@@ -72,7 +72,13 @@ describe("ItemPage", () => {
     expect(
       screen.getByRole("img", { name: "Floral Midi Dress" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("£18.00")).toBeInTheDocument();
+    // In the summary and in the phones' buy bar.
+    expect(screen.getAllByText("£18.00")).toHaveLength(2);
+    // Without CSS, both the desktop and the phone buttons are there.
+    expect(screen.getAllByRole("button", { name: "Buy now" })).toHaveLength(2);
+    expect(
+      screen.getByRole("list", { name: "Postage, protection and returns" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Member 5c78f2")).toBeInTheDocument();
     expect(screen.getByText("Worn twice.")).toBeInTheDocument();
     expect(

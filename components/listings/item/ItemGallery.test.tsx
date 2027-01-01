@@ -34,7 +34,9 @@ describe("ItemGallery", () => {
     expect(
       screen.getByRole("img", { name: "Dress from the front" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Show photo/ }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText(/photos to swipe/)).not.toBeInTheDocument();
     expect(screen.queryByText("New")).not.toBeInTheDocument();
     expect(screen.queryByText("Sale")).not.toBeInTheDocument();
@@ -56,7 +58,9 @@ describe("ItemGallery", () => {
     render(<ItemGallery title={TITLE} photos={PHOTOS} badge={null} />);
 
     expect(largePhoto(1)).toBeInTheDocument();
-    expect(screen.getAllByRole("button")).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /Show photo/ })).toHaveLength(
+      4,
+    );
     expect(screen.getByText("5 photos to swipe")).toBeInTheDocument();
   });
 
@@ -75,7 +79,9 @@ describe("ItemGallery", () => {
     fireEvent.click(thumbnail(1));
 
     expect(largePhoto(1)).toBeInTheDocument();
-    expect(screen.getAllByRole("button")).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /Show photo/ })).toHaveLength(
+      4,
+    );
   });
 
   it.each([

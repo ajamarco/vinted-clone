@@ -60,9 +60,14 @@ export const ItemSummary = ({
           {title}
         </h1>
       </div>
-      <p className="font-heading text-section max-md:text-section-sm font-bold">
-        {formatGbpPrice(priceCents)}
-      </p>
+      <div className="flex flex-col gap-1">
+        <p className="font-heading text-section max-md:text-section-sm font-bold">
+          {formatGbpPrice(priceCents)}
+        </p>
+        <p className="text-text-muted text-sm">
+          + postage · Buyer protection included
+        </p>
+      </div>
       <ul aria-label="About this item" className="flex flex-wrap gap-2">
         {chips.map((chip) => (
           <li key={chip.key}>

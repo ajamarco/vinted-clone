@@ -34,6 +34,9 @@ describe("ItemSummary", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Zara")).toBeInTheDocument();
     expect(screen.getByText("£18.00")).toBeInTheDocument();
+    expect(
+      screen.getByText("+ postage · Buyer protection included"),
+    ).toBeInTheDocument();
   });
 
   it("shows the badge, for phones", () => {

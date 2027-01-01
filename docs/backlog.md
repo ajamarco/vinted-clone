@@ -15,11 +15,11 @@ Small items that are not blockers and can be done later. They are not part of a 
 - **From:** The user, while planning spec 27.
 - **Why deferred:** A later step. Brand stays free text for now.
 
-### Item page buttons, postage and returns
+### Item page buttons and final wording
 
-- **What:** Add "Buy now", save, "Make an offer" and the postage, buyer protection and returns box to the item page. Use the design's wording, or example wording agreed with the user when writing the spec. The user then agrees the final wording with the team, and a later spec changes it.
-- **From:** The user, while planning spec 26.
-- **Why deferred:** The user wants these built last.
+- **What:** "Buy now", "Make an offer" and the save button do nothing yet. The postage, buyer protection and returns texts are examples (spec 31): the user agrees the final wording with the team, and a later spec changes it.
+- **From:** The user, while planning spec 26, and `specs/31-item-page-actions`.
+- **Why deferred:** Buying, offers and saved items do not exist yet.
 
 ### Item pages for sold and other hidden listings
 

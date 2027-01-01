@@ -26,6 +26,17 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2027-01-01 — Item page buttons, postage and returns
+
+- **Spec:** `specs/completed/31-item-page-actions` (accepted by the user)
+- **Summary:** The item page has "Buy now", "Make an offer", a save button, a postage line under the price and a box about postage, protection and returns. Phones get the design's bottom bar and a heart over the photos.
+- **Key files:** `components/listings/item/ItemActions.tsx`, `ItemBuyBar.tsx`, `ItemPerks.tsx`, `SaveButton.tsx`, `ItemSummary.tsx`, `ItemGallery.tsx`, `app/items/[item]/page.tsx`
+- **Decisions / notes:**
+  - The buttons do nothing yet, and the texts are examples for the team to agree (`docs/backlog.md`).
+  - The desktop and phone buttons are both in the page and CSS shows one pair, so jsdom sees both.
+  - Typecheck, lint, 243 tests and build pass; `format:check` only warns about `.mcp.json`. Checked in Edge against the production build at 1280px and 390px: the phone bar stops above the footer, no sideways scroll, no console errors.
+- **Follow-ups:** This completes the item page design, apart from data that is not stored (original price, postage price, reviews, colour and measurements).
+
 ### 2027-01-01 — Item page on phones
 
 - **Spec:** `specs/completed/30-item-page-mobile` (accepted by the user)

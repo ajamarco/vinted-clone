@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactElement } from "react";
 
+import { ItemActions } from "@/components/listings/item/ItemActions";
 import { ItemBackLink } from "@/components/listings/item/ItemBackLink";
 import { ItemBreadcrumbs } from "@/components/listings/item/ItemBreadcrumbs";
+import { ItemBuyBar } from "@/components/listings/item/ItemBuyBar";
 import { ItemDescription } from "@/components/listings/item/ItemDescription";
 import { ItemGallery } from "@/components/listings/item/ItemGallery";
+import { ItemPerks } from "@/components/listings/item/ItemPerks";
 import { ItemSpecs } from "@/components/listings/item/ItemSpecs";
 import { ItemSummary } from "@/components/listings/item/ItemSummary";
 import { SellerListings } from "@/components/listings/item/SellerListings";
@@ -78,7 +81,9 @@ const ItemPage = async ({ params }: ItemPageProps): Promise<ReactElement> => {
             tags={listing.tags}
             badge={listing.badge}
           />
+          <ItemActions />
           <SellerPanel name={listing.sellerName} />
+          <ItemPerks />
         </div>
       </div>
       <div className="mx-auto w-full max-w-300 px-6 md:px-8">
@@ -100,6 +105,7 @@ const ItemPage = async ({ params }: ItemPageProps): Promise<ReactElement> => {
           listings={sellerListings}
         />
       </div>
+      <ItemBuyBar priceCents={listing.priceCents} />
     </main>
   );
 };
