@@ -19,6 +19,14 @@ Writing and implementing specs follows `docs/spec-driven-development.md` only. R
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
+# Running commands and editing files
+
+- Create and change files with the file editing tools, not with heredocs, redirects or edit scripts in a shell command.
+- Keep shell commands short, with one job each, so a stuck or failed step is easy to see.
+- Never run a command that can wait for input. Use non-interactive flags, and remember that `cat` and similar commands with no file wait forever.
+- Set a time limit that fits the command. If it runs much longer than expected, read its output and stop it if it is stuck.
+- The project needs Node only. Before relying on any other tool, such as Python, check that it runs.
+
 # Project progress tracker
 
 `docs/project-progress.md` is the running log of what has been built in this project.

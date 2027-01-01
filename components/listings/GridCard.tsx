@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Tag } from "@/components/ui/Tag";
 import { formatGbpPrice } from "@/lib/listings/format-gbp-price";
+import { BADGE_LABELS } from "@/lib/listings/listing-badge";
 import type { Condition, ListingBadge } from "@/types/listing";
 
 type GridCardProps = {
@@ -16,11 +17,6 @@ type GridCardProps = {
   title: string;
   size: string | null;
   badge?: ListingBadge;
-};
-
-const BADGE_LABELS: Record<ListingBadge, string> = {
-  new: "New",
-  sale: "Sale",
 };
 
 export const GridCard = ({

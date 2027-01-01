@@ -29,6 +29,10 @@ describe("ItemPage", () => {
     getListingMock.mockResolvedValue({
       publicId: CODE,
       title: "Floral Midi Dress",
+      brand: "Zara",
+      priceCents: 1800,
+      badge: null,
+      photo: { url: "/image001.webp", alt: null },
     });
   });
 
@@ -38,9 +42,13 @@ describe("ItemPage", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Item page for item Floral Midi Dress",
+        name: "Floral Midi Dress",
       }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Floral Midi Dress" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("£18.00")).toBeInTheDocument();
     await expect(generateMetadata(propsFor(PATH_SEGMENT))).resolves.toEqual({
       title: "Floral Midi Dress — Wontid",
     });

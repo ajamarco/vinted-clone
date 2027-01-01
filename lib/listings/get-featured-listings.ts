@@ -1,5 +1,7 @@
+import { isListingBadge } from "@/lib/listings/listing-badge";
+import { LISTING_IMAGES_BUCKET } from "@/lib/listings/listing-images";
 import { createClient } from "@/lib/supabase/server";
-import type { Condition, Listing, ListingBadge } from "@/types/listing";
+import type { Condition, Listing } from "@/types/listing";
 
 const CONDITIONS: readonly Condition[] = [
   "New with tags",
@@ -7,14 +9,9 @@ const CONDITIONS: readonly Condition[] = [
   "Very good",
   "Good",
 ];
-const LISTING_BADGES: readonly ListingBadge[] = ["new", "sale"];
-const LISTING_IMAGES_BUCKET = "listing-images";
 
 const isCondition = (value: string): value is Condition =>
   CONDITIONS.some((condition) => condition === value);
-
-const isListingBadge = (value: string): value is ListingBadge =>
-  LISTING_BADGES.some((badge) => badge === value);
 
 export const getFeaturedListings = async (): Promise<Listing[]> => {
   try {

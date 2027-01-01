@@ -26,6 +26,17 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2027-01-01 — Item photo, brand, title and price
+
+- **Spec:** `specs/completed/22-item-gallery-and-summary` (accepted by the user)
+- **Summary:** The item page shows the main photo with its badge, and the brand, title and price, in the design's two columns. This replaces the placeholder from spec 20.
+- **Key files:** `app/items/[item]/page.tsx`, `components/listings/item/ItemGallery.tsx`, `ItemSummary.tsx`, `lib/listings/get-listing.ts`, `listing-badge.ts`, `listing-images.ts`, `types/listing.ts`
+- **Decisions / notes:**
+  - New item page sections go in `components/listings/item/`; the spec lists the planned split. `ItemDetails.tsx` is gone.
+  - The main photo is the image with the lowest `position`. The home page still requires `position` 0.
+  - Typecheck, lint, 215 tests and build pass; `format:check` only warns about `.mcp.json`. Checked in Edge against the production build at 1280px and 390px: the photo loads and there is no sideways scroll.
+- **Follow-ups:** Next spec: thumbnails and a limit of 5 images per listing (restrict `listing_images.position` to 0–4 in a migration; swapping positions on a full listing also needs the unique constraint to be deferrable).
+
 ### 2026-12-31 — Listing tags
 
 - **Spec:** `specs/completed/21-listing-tags` (accepted by the user)

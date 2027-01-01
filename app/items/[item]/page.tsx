@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { ReactElement } from "react";
 
-import { ItemDetails } from "@/components/listings/ItemDetails";
+import { ItemGallery } from "@/components/listings/item/ItemGallery";
+import { ItemSummary } from "@/components/listings/item/ItemSummary";
 import { getListing } from "@/lib/listings/get-listing";
 import { getItemPath, getPublicIdFromSegment } from "@/lib/listings/item-path";
 
@@ -41,7 +42,18 @@ const ItemPage = async ({ params }: ItemPageProps): Promise<ReactElement> => {
 
   return (
     <main className="flex flex-1 flex-col">
-      <ItemDetails title={listing.title} />
+      <div className="mx-auto flex w-full max-w-300 flex-wrap items-start gap-x-12 gap-y-8 px-6 py-8 md:px-8">
+        <ItemGallery
+          title={listing.title}
+          photo={listing.photo}
+          badge={listing.badge}
+        />
+        <ItemSummary
+          title={listing.title}
+          brand={listing.brand}
+          priceCents={listing.priceCents}
+        />
+      </div>
     </main>
   );
 };

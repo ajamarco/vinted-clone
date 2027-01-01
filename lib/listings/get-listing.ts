@@ -1,10 +1,17 @@
 import { cache } from "react";
 
+import { isListingBadge } from "@/lib/listings/listing-badge";
+import { LISTING_IMAGES_BUCKET } from "@/lib/listings/listing-images";
 import { createClient } from "@/lib/supabase/server";
+import type { ListingBadge, ListingPhoto } from "@/types/listing";
 
 type PublicListing = {
   publicId: string;
   title: string;
+  brand: string | null;
+  priceCents: number;
+  badge: ListingBadge | null;
+  photo: ListingPhoto | null;
 };
 
 // Returns null when there is no public listing with this code, and throws when
@@ -15,18 +22,43 @@ export const getListing = cache(
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("listings")
-      .select("public_id, title, profiles!inner(status)")
+      .select(
+        "public_id, title, brand, price_cents, badge, listing_images(storage_path, alt_text), profiles!inner(status)",
+      )
       .eq("public_id", publicId)
       .eq("status", "active")
       .eq("profiles.status", "active")
+      // Only the image with the lowest position, which is the main photo.
+      .order("position", { referencedTable: "listing_images" })
+      .limit(1, { referencedTable: "listing_images" })
       .maybeSingle();
 
     if (error) {
       throw new Error("Could not read the listing", { cause: error });
     }
 
-    return data === null
-      ? null
-      : { publicId: data.public_id, title: data.title };
+    if (data === null) {
+      return null;
+    }
+
+    const [image] = data.listing_images;
+
+    return {
+      publicId: data.public_id,
+      title: data.title,
+      brand: data.brand,
+      priceCents: data.price_cents,
+      badge:
+        data.badge !== null && isListingBadge(data.badge) ? data.badge : null,
+      photo:
+        image === undefined
+          ? null
+          : {
+              url: supabase.storage
+                .from(LISTING_IMAGES_BUCKET)
+                .getPublicUrl(image.storage_path).data.publicUrl,
+              alt: image.alt_text,
+            },
+    };
   },
 );
