@@ -43,9 +43,11 @@ const ItemPage = async ({ params }: ItemPageProps): Promise<ReactElement> => {
   return (
     <main className="flex flex-1 flex-col">
       <div className="mx-auto flex w-full max-w-300 flex-wrap items-start gap-x-12 gap-y-8 px-6 py-8 md:px-8">
+        {/* The key starts the next listing on its own main photo. */}
         <ItemGallery
+          key={listing.publicId}
           title={listing.title}
-          photo={listing.photo}
+          photos={listing.photos}
           badge={listing.badge}
         />
         <ItemSummary

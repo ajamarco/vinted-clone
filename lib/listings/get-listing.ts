@@ -11,7 +11,8 @@ type PublicListing = {
   brand: string | null;
   priceCents: number;
   badge: ListingBadge | null;
-  photo: ListingPhoto | null;
+  // In position order, so the first is the main photo.
+  photos: ListingPhoto[];
 };
 
 // Returns null when there is no public listing with this code, and throws when
@@ -28,9 +29,7 @@ export const getListing = cache(
       .eq("public_id", publicId)
       .eq("status", "active")
       .eq("profiles.status", "active")
-      // Only the image with the lowest position, which is the main photo.
       .order("position", { referencedTable: "listing_images" })
-      .limit(1, { referencedTable: "listing_images" })
       .maybeSingle();
 
     if (error) {
@@ -41,8 +40,6 @@ export const getListing = cache(
       return null;
     }
 
-    const [image] = data.listing_images;
-
     return {
       publicId: data.public_id,
       title: data.title,
@@ -50,15 +47,12 @@ export const getListing = cache(
       priceCents: data.price_cents,
       badge:
         data.badge !== null && isListingBadge(data.badge) ? data.badge : null,
-      photo:
-        image === undefined
-          ? null
-          : {
-              url: supabase.storage
-                .from(LISTING_IMAGES_BUCKET)
-                .getPublicUrl(image.storage_path).data.publicUrl,
-              alt: image.alt_text,
-            },
+      photos: data.listing_images.map((image) => ({
+        url: supabase.storage
+          .from(LISTING_IMAGES_BUCKET)
+          .getPublicUrl(image.storage_path).data.publicUrl,
+        alt: image.alt_text,
+      })),
     };
   },
 );

@@ -5,7 +5,6 @@ const maybeSingleMock = jest.fn();
 const queryBuilder = {
   eq: jest.fn(),
   order: jest.fn(),
-  limit: jest.fn(),
   maybeSingle: maybeSingleMock,
 };
 const getPublicUrlMock = jest.fn((path: string) => ({
@@ -29,7 +28,10 @@ const ROW = {
   brand: "Zara",
   price_cents: 1800,
   badge: "sale",
-  listing_images: [{ storage_path: "seed/image001.webp", alt_text: "Dress" }],
+  listing_images: [
+    { storage_path: "seed/image001.webp", alt_text: "Dress" },
+    { storage_path: "seller/code/img01.webp", alt_text: null },
+  ],
 };
 
 describe("getListing", () => {
@@ -37,7 +39,6 @@ describe("getListing", () => {
     jest.clearAllMocks();
     queryBuilder.eq.mockReturnValue(queryBuilder);
     queryBuilder.order.mockReturnValue(queryBuilder);
-    queryBuilder.limit.mockReturnValue(queryBuilder);
   });
 
   it("returns a public listing, filtered to active listing and seller", async () => {
@@ -52,15 +53,12 @@ describe("getListing", () => {
       brand: "Zara",
       priceCents: 1800,
       badge: "sale",
-      photo: {
-        url: "https://example.test/seed/image001.webp",
-        alt: "Dress",
-      },
+      photos: [
+        { url: "https://example.test/seed/image001.webp", alt: "Dress" },
+        { url: "https://example.test/seller/code/img01.webp", alt: null },
+      ],
     });
     expect(queryBuilder.order).toHaveBeenCalledWith("position", {
-      referencedTable: "listing_images",
-    });
-    expect(queryBuilder.limit).toHaveBeenCalledWith(1, {
       referencedTable: "listing_images",
     });
     expect(fromMock).toHaveBeenCalledWith("listings");
@@ -80,7 +78,7 @@ describe("getListing", () => {
 
     await expect(getListing(CODE)).resolves.toMatchObject({
       badge: null,
-      photo: null,
+      photos: [],
     });
   });
 

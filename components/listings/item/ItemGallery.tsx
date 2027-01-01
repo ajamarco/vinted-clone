@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type { ReactElement } from "react";
 import Image from "next/image";
 
@@ -7,36 +10,93 @@ import type { ListingBadge, ListingPhoto } from "@/types/listing";
 
 type ItemGalleryProps = {
   title: string;
-  photo: ListingPhoto | null;
+  photos: ListingPhoto[];
   badge: ListingBadge | null;
 };
 
 export const ItemGallery = ({
   title,
-  photo,
+  photos,
   badge,
 }: ItemGalleryProps): ReactElement => {
+  // Photo indexes by place: the first is in the large frame, the rest are the
+  // thumbnails.
+  const [order, setOrder] = useState(() => photos.map((_, index) => index));
+  const [mainIndex = 0, ...thumbnailIndexes] = order;
+  const mainPhoto = photos[mainIndex];
+
+  const getAlt = (photo: ListingPhoto, index: number): string =>
+    photo.alt ||
+    (photos.length > 1
+      ? `${title}, photo ${index + 1} of ${photos.length}`
+      : title);
+
+  const swapWithMain = (place: number): void => {
+    setOrder((current) =>
+      current.map((index, position) => {
+        if (position === 0) {
+          return current[place] ?? index;
+        }
+
+        return position === place ? (current[0] ?? index) : index;
+      }),
+    );
+  };
+
   return (
-    <div className="border-border bg-surface shadow-card relative aspect-4/5 min-w-0 grow basis-115 overflow-hidden rounded-lg border">
-      {photo === null ? (
-        <p className="text-text-muted flex h-full items-center justify-center">
-          No photo
-        </p>
-      ) : (
-        <Image
-          src={photo.url}
-          alt={photo.alt || title}
-          fill
-          sizes="(max-width: 960px) 100vw, 600px"
-          loading="eager"
-          fetchPriority="high"
-          className="object-cover"
-        />
-      )}
-      {badge !== null && (
-        <Badge variant={badge} className="absolute top-3 left-3">
-          {BADGE_LABELS[badge]}
-        </Badge>
+    <div className="flex min-w-0 grow basis-115 flex-col gap-3">
+      <div className="border-border bg-surface shadow-card relative aspect-4/5 overflow-hidden rounded-lg border">
+        {mainPhoto === undefined ? (
+          <p className="text-text-muted flex h-full items-center justify-center">
+            No photo
+          </p>
+        ) : (
+          <Image
+            src={mainPhoto.url}
+            alt={getAlt(mainPhoto, mainIndex)}
+            fill
+            sizes="(max-width: 960px) 100vw, 600px"
+            loading="eager"
+            fetchPriority="high"
+            className="object-cover"
+          />
+        )}
+        {badge !== null && (
+          <Badge variant={badge} className="absolute top-3 left-3">
+            {BADGE_LABELS[badge]}
+          </Badge>
+        )}
+      </div>
+
+      {thumbnailIndexes.length > 0 && (
+        <div
+          role="group"
+          aria-label="Choose a photo"
+          className="grid grid-cols-4 gap-3"
+        >
+          {thumbnailIndexes.map((index, thumbnail) => {
+            const photo = photos[index];
+
+            return photo === undefined ? null : (
+              // Keyed by place, not photo, so that focus stays put after a swap.
+              <button
+                key={thumbnail}
+                type="button"
+                aria-label={`Show photo ${index + 1} of ${photos.length}`}
+                onClick={() => swapWithMain(thumbnail + 1)}
+                className="border-border bg-surface relative aspect-4/5 cursor-pointer overflow-hidden rounded-md border"
+              >
+                <Image
+                  src={photo.url}
+                  alt=""
+                  fill
+                  sizes="(max-width: 960px) 25vw, 150px"
+                  className="object-cover"
+                />
+              </button>
+            );
+          })}
+        </div>
       )}
     </div>
   );

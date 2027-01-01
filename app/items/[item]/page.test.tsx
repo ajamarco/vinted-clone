@@ -32,7 +32,7 @@ describe("ItemPage", () => {
       brand: "Zara",
       priceCents: 1800,
       badge: null,
-      photo: { url: "/image001.webp", alt: null },
+      photos: [{ url: "/image001.webp", alt: null }],
     });
   });
 

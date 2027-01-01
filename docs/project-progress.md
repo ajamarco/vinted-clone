@@ -26,6 +26,18 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2027-01-01 — Item thumbnails and a limit of 5 photos
+
+- **Spec:** `specs/completed/23-item-thumbnails` (accepted by the user)
+- **Summary:** The item page shows up to four thumbnails under the large photo, and choosing one swaps the two. A listing can have at most 5 photos.
+- **Key files:** `components/listings/item/ItemGallery.tsx`, `lib/listings/get-listing.ts`, `app/items/[item]/page.tsx`, `supabase/migrations/20270101153650_limit_listing_images_to_five.sql`
+- **Decisions / notes:**
+  - `listing_images.position` is now 0 to 4, which with the unique position per listing gives the limit. Storage files are not limited.
+  - `ItemGallery` is a Client Component, keyed by listing in the page so each listing starts on its main photo.
+  - Checked live (rolled back): positions 1 to 4 accepted; 5, -1 and a repeated position refused. The security advisor shows only the old leaked-password warning. The database rebuild test passed.
+  - Typecheck, lint, 217 tests and build pass; `format:check` only warns about `.mcp.json`. Checked in Edge at 1280px and 390px with the 5-photo listing (Running Shorts) and a 1-photo listing: swaps work by click and keyboard, no sideways scroll, no console errors.
+- **Follow-ups:** Later: arrows and swiping. Reordering photos needs the unique position constraint to be deferrable.
+
 ### 2027-01-01 — Item photo, brand, title and price
 
 - **Spec:** `specs/completed/22-item-gallery-and-summary` (accepted by the user)
