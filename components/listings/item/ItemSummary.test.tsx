@@ -35,12 +35,6 @@ describe("ItemSummary", () => {
     expect(screen.getByText("£18.00")).toBeInTheDocument();
   });
 
-  it("shows a fallback brand", () => {
-    renderSummary({ brand: null });
-
-    expect(screen.getByText("Unbranded")).toBeInTheDocument();
-  });
-
   it("shows chips for the size, condition and tags, in that order", () => {
     renderSummary();
 
@@ -58,8 +52,8 @@ describe("ItemSummary", () => {
     ["Very good", "Very good condition"],
     ["Good", "Good condition"],
   ] as const)("labels the condition %s as %s", (condition, label) => {
-    renderSummary({ condition, size: null, tags: [] });
+    renderSummary({ condition, tags: [] });
 
-    expect(chipLabels()).toEqual([label]);
+    expect(chipLabels()).toEqual(["UK 10", label]);
   });
 });

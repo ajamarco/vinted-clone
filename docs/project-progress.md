@@ -26,6 +26,18 @@ A running log of completed work on this project. Agents read this at the start o
 
 ## Completed work
 
+### 2027-01-01 — Material, parcel size, and mandatory brand and size
+
+- **Spec:** `specs/completed/27-listing-fields` (accepted by the user)
+- **Summary:** `listings.brand` and `size` are now `not null`, and listings have an optional `material` and a mandatory `parcel_size_id` from the new `parcel_sizes` table. "Item details" shows Category, Brand, Size, Condition and Material.
+- **Key files:** `supabase/migrations/20270101212624_add_listing_material_and_parcel_size.sql`, `types/database.ts` (edited by a script, not generated), `lib/listings/get-listing.ts`, `components/listings/item/ItemSpecs.tsx`
+- **Decisions / notes:**
+  - Parcel size and its hint are shown nowhere yet; they are for the add-listing page. The hints are drafts for the team.
+  - A listing form must always send brand, size and parcel size. Words such as "Unbranded" and "One Size" are ordinary values.
+  - Checked live as a signed-in seller (rolled back): each refused and accepted value in the spec behaved as written, and `parcel_sizes` cannot be written. The security advisor shows only the old leaked-password warning. The database rebuild test passed.
+  - Typecheck, lint, 226 tests and build pass; `format:check` only warns about `.mcp.json`. Checked in Edge against the production build at 1280px and 390px: no sideways scroll, no console errors.
+- **Follow-ups:** A brand list is in `docs/backlog.md`.
+
 ### 2027-01-01 — Item description and details
 
 - **Spec:** `specs/completed/26-item-description-and-details` (accepted by the user)

@@ -33,6 +33,8 @@ describe("ItemPage", () => {
       priceCents: 1800,
       badge: null,
       size: "UK 10",
+      material: "Linen",
+      category: "Women",
       condition: "Good",
       tags: ["floral"],
       sellerName: "Member 5c78f2",

@@ -29,6 +29,8 @@ const ROW = {
   price_cents: 1800,
   badge: "sale",
   size: "UK 10",
+  material: "Linen",
+  categories: { name: "Women" },
   condition: "Very good",
   tags: ["floral", "summer"],
   description: "Worn twice.",
@@ -59,6 +61,8 @@ describe("getListing", () => {
       priceCents: 1800,
       badge: "sale",
       size: "UK 10",
+      material: "Linen",
+      category: "Women",
       condition: "Very good",
       tags: ["floral", "summer"],
       sellerName: "Member 5c78f2",
@@ -92,14 +96,14 @@ describe("getListing", () => {
     });
   });
 
-  it("returns a listing with no size and no tags", async () => {
+  it("returns a listing with no material and no tags", async () => {
     maybeSingleMock.mockResolvedValue({
-      data: { ...ROW, size: null, tags: [] },
+      data: { ...ROW, material: null, tags: [] },
       error: null,
     });
 
     await expect(getListing(CODE)).resolves.toMatchObject({
-      size: null,
+      material: null,
       tags: [],
     });
   });

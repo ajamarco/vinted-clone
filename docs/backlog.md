@@ -9,6 +9,12 @@ Small items that are not blockers and can be done later. They are not part of a 
 
 ## Items
 
+### A list of brands to choose from
+
+- **What:** A `brands` table that sellers pick from when listing an item, while still being able to type a brand that is not in it.
+- **From:** The user, while planning spec 27.
+- **Why deferred:** A later step. Brand stays free text for now.
+
 ### Item page buttons, postage and returns
 
 - **What:** Add "Buy now", save, "Make an offer" and the postage, buyer protection and returns box to the item page. Use the design's wording, or example wording agreed with the user when writing the spec. The user then agrees the final wording with the team, and a later spec changes it.

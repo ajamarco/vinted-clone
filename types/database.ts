@@ -76,17 +76,19 @@ export type Database = {
       listings: {
         Row: {
           badge: string | null;
-          brand: string | null;
+          brand: string;
           category_id: number;
           condition: string;
           created_at: string;
           description: string;
           id: number;
           is_featured: boolean;
+          material: string | null;
+          parcel_size_id: number;
           price_cents: number;
           public_id: string;
           seller_id: string;
-          size: string | null;
+          size: string;
           status: string;
           tags: string[];
           title: string;
@@ -95,17 +97,19 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           badge?: string | null;
-          brand?: string | null;
+          brand: string;
           category_id: number;
           condition: string;
           created_at?: string;
           description: string;
           id?: never;
           is_featured?: boolean;
+          material?: string | null;
+          parcel_size_id: number;
           price_cents: number;
           public_id?: string;
           seller_id: string;
-          size?: string | null;
+          size: string;
           status?: string;
           tags?: string[];
           title: string;
@@ -113,17 +117,19 @@ export type Database = {
         };
         Update: {
           badge?: string | null;
-          brand?: string | null;
+          brand?: string;
           category_id?: number;
           condition?: string;
           created_at?: string;
           description?: string;
           id?: never;
           is_featured?: boolean;
+          material?: string | null;
+          parcel_size_id?: number;
           price_cents?: number;
           public_id?: string;
           seller_id?: string;
-          size?: string | null;
+          size?: string;
           status?: string;
           tags?: string[];
           title?: string;
@@ -138,6 +144,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "listings_parcel_size_id_fkey";
+            columns: ["parcel_size_id"];
+            isOneToOne: false;
+            referencedRelation: "parcel_sizes";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "listings_seller_id_fkey";
             columns: ["seller_id"];
             isOneToOne: false;
@@ -145,6 +158,31 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      parcel_sizes: {
+        Row: {
+          created_at: string;
+          hint: string;
+          id: number;
+          name: string;
+          position: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          hint: string;
+          id?: never;
+          name: string;
+          position: number;
+        };
+        Update: {
+          created_at?: string;
+          hint?: string;
+          id?: never;
+          name?: string;
+          position?: number;
+        };
+        Relationships: [];
       };
       profiles: {
         Row: {

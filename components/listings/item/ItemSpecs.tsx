@@ -3,9 +3,11 @@ import { Fragment, type ReactElement } from "react";
 import type { Condition } from "@/types/listing";
 
 type ItemSpecsProps = {
-  brand: string | null;
-  size: string | null;
+  category: string;
+  brand: string;
+  size: string;
   condition: Condition | null;
+  material: string | null;
 };
 
 type Row = {
@@ -14,14 +16,18 @@ type Row = {
 };
 
 export const ItemSpecs = ({
+  category,
   brand,
   size,
   condition,
+  material,
 }: ItemSpecsProps): ReactElement => {
   const rows: Row[] = [
-    { label: "Brand", value: brand ?? "Unbranded" },
-    ...(size ? [{ label: "Size", value: size }] : []),
+    { label: "Category", value: category },
+    { label: "Brand", value: brand },
+    { label: "Size", value: size },
     ...(condition ? [{ label: "Condition", value: condition }] : []),
+    ...(material ? [{ label: "Material", value: material }] : []),
   ];
 
   return (

@@ -11,10 +11,10 @@ export type Listing = {
   id: number;
   publicId: string;
   imageUrl: string;
-  brand: string | null;
+  brand: string;
   priceCents: number;
   condition: Condition;
   title: string;
-  size: string | null;
+  size: string;
   badge?: ListingBadge;
 };

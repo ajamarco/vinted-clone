@@ -7,9 +7,9 @@ import type { Condition } from "@/types/listing";
 
 type ItemSummaryProps = {
   title: string;
-  brand: string | null;
+  brand: string;
   priceCents: number;
-  size: string | null;
+  size: string;
   condition: Condition | null;
   tags: string[];
 };
@@ -29,7 +29,7 @@ export const ItemSummary = ({
 }: ItemSummaryProps): ReactElement => {
   // A tag may read the same as the size or condition, so keys name the source.
   const chips: Chip[] = [
-    ...(size ? [{ key: "size", label: size }] : []),
+    { key: "size", label: size },
     ...(condition
       ? [{ key: "condition", label: CONDITION_LABELS[condition] }]
       : []),
@@ -41,7 +41,7 @@ export const ItemSummary = ({
       <div>
         {/* The design's 0.04em letter spacing has no standard Tailwind step. */}
         <p className="text-text-muted text-sm font-semibold tracking-[0.04em] uppercase">
-          {brand ?? "Unbranded"}
+          {brand}
         </p>
         {/* The design's fluid title size and -0.01em spacing have no tokens. */}
         <h1 className="mt-1 text-[clamp(1.75rem,2.2vw+1rem,2.5rem)] font-bold tracking-[-0.01em] break-words">

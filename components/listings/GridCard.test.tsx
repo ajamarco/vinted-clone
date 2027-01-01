@@ -47,11 +47,4 @@ describe("GridCard", () => {
 
     expect(screen.getByText(label)).toBeInTheDocument();
   });
-
-  it("shows a fallback brand and omits a missing size", () => {
-    render(<GridCard {...cardProps} brand={null} size={null} />);
-
-    expect(screen.getByText("Unbranded")).toBeInTheDocument();
-    expect(screen.queryByText("UK 12")).not.toBeInTheDocument();
-  });
 });

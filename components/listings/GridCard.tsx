@@ -11,11 +11,11 @@ import type { Condition, ListingBadge } from "@/types/listing";
 type GridCardProps = {
   href: string;
   imageUrl: string;
-  brand: string | null;
+  brand: string;
   priceCents: number;
   condition: Condition;
   title: string;
-  size: string | null;
+  size: string;
   badge?: ListingBadge;
 };
 
@@ -58,18 +58,14 @@ export const GridCard = ({
       <div className="flex flex-col gap-0.5 p-3 md:gap-1 md:p-4">
         {/* The design's 0.04em letter spacing has no standard Tailwind step. */}
         <span className="text-text-muted text-xs font-semibold tracking-[0.04em] uppercase md:text-sm">
-          {brand ?? "Unbranded"}
+          {brand}
         </span>
         <span className="font-heading line-clamp-2 text-base leading-tight font-semibold md:text-xl">
           {title}
         </span>
         <div className="mt-1.5 flex items-baseline justify-between md:mt-2">
           <span className="font-semibold">{formatGbpPrice(priceCents)}</span>
-          {size !== null && (
-            <span className="text-text-muted text-[13px] md:text-sm">
-              {size}
-            </span>
-          )}
+          <span className="text-text-muted text-[13px] md:text-sm">{size}</span>
         </div>
         {/* The mobile design does not show the condition. */}
         <Tag className="mt-2 hidden self-start md:inline-flex">{condition}</Tag>

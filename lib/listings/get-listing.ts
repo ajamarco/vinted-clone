@@ -9,10 +9,12 @@ import type { Condition, ListingBadge, ListingPhoto } from "@/types/listing";
 type PublicListing = {
   publicId: string;
   title: string;
-  brand: string | null;
+  brand: string;
   priceCents: number;
   badge: ListingBadge | null;
-  size: string | null;
+  size: string;
+  material: string | null;
+  category: string;
   condition: Condition | null;
   tags: string[];
   sellerName: string;
@@ -30,7 +32,7 @@ export const getListing = cache(
     const { data, error } = await supabase
       .from("listings")
       .select(
-        "public_id, title, brand, price_cents, badge, size, condition, tags, description, listing_images(storage_path, alt_text), profiles!inner(status, display_name)",
+        "public_id, title, brand, price_cents, badge, size, condition, tags, description, material, categories!inner(name), listing_images(storage_path, alt_text),profiles!inner(status, display_name)",
       )
       .eq("public_id", publicId)
       .eq("status", "active")
@@ -54,6 +56,8 @@ export const getListing = cache(
       badge:
         data.badge !== null && isListingBadge(data.badge) ? data.badge : null,
       size: data.size,
+      material: data.material,
+      category: data.categories.name,
       condition: isCondition(data.condition) ? data.condition : null,
       tags: data.tags,
       sellerName: data.profiles.display_name,
